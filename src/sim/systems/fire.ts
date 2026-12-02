@@ -19,8 +19,8 @@ export function firePlayerBullets(world: World, actions: Actions): void {
 
   const bullets = world.playerBullets;
   for (let i = 0; i < bullets.length; i++) {
-    const bullet = bullets[i];
-    if (!bullet || bullet.alive) continue;
+    const bullet = bullets[i]!;
+    if (bullet.alive) continue;
     bullet.alive = true;
     bullet.x = player.x;
     bullet.y = player.y + PLAYER_BULLET_SPAWN_OFFSET;

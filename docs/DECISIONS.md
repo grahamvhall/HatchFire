@@ -84,3 +84,66 @@ changes from it. Newest entries are at the bottom.
 
 20. **Tests for input mathematics** are in `tests/input` (the gamepad dead zone in M1, and the
     tilt functions in M7).
+
+## M2 Stage 1
+
+21. **Pause is not a simulation state.** The game loop stops the steps while the game is paused.
+    The simulation states are Title, StageIntro, Playing, PlayerDeath, StageClear and GameOver.
+    This keeps pause out of the input record of a replay. There is no Boot state: the page starts
+    in Title.
+
+22. **Start of a game.** A press of fire starts a game from Title. The Play button gives the
+    simulation one step of fire. On the game over screen, fire or "Play again" starts a new game
+    directly, after `GAME_OVER_LOCK_TIME`. The design document has GameOver -> Title, but its
+    game over screen has a "Play again" button, so the direct start is used.
+
+23. **Only stage 1 is made.** `IMPLEMENTED_STAGES` in `stages.ts` is 1. After a stage clear, the
+    game plays stage 1 again, and the stage number on the HUD goes up. The cycle and its
+    difficulty factor do not change until all five stages are made.
+
+24. **Lives.** `lives` is the number of ships, with the ship in play included. The game starts
+    with 3, a hit removes 1, and the game is over at 0. The HUD shows one mark for each ship in
+    reserve.
+
+25. **Formation.** Stage 1 has rows of 5, 6 and 5 birds (16). Each row is centred, so the rows
+    are staggered. Stage 2 will have rows of 3, 4, 5 and 6 (18). The grid moves 1.6 units each way
+    with a period of 7 s. The birds enter one after the other from the left and the right in
+    turn, on a curve that sweeps across the centre.
+
+26. **Dive path.** A dive is a spline through five points: the grid position, a short move up and
+    away from the ship, a wide point half-way down, the position of the ship at the start of the
+    dive, and a point below the bottom edge on the other side. The bird flies it at a constant
+    speed. The bird does not follow the ship after the dive starts. All the distances are
+    `DIVE_*` constants in `tuning.ts`.
+
+27. **Dive selection.** When the dive timer is complete and fewer than the maximum number of
+    birds are in a dive, one random bird in the grid starts a dive. The first dive is
+    `DIVE_FIRST_DELAY` (2.5 s) after the stage start.
+
+28. **Enemy fire.** Each `ENEMY_FIRE_INTERVAL` (0.9 s), if one of the 4 enemy bullets is free, one
+    random bird in the grid or in a dive drops a bullet straight down. A bird lower than
+    `ENEMY_FIRE_MIN_HEIGHT` (5 units) above the ship line does not fire, so that there is time to
+    move.
+
+29. **Collision between the ship and a bird.** The two are destroyed. The bird gives no points.
+
+30. **Scores by state.** A bird in the Diving state gives 60. A bird in the Entering, InFormation
+    or Returning state gives 20.
+
+31. **Enemies during PlayerDeath and GameOver.** They continue to move, but they start no dives
+    and fire no bullets. If the last bird and the ship die in the same step, the player death
+    comes first and the stage clear follows when the ship appears again.
+
+32. **High score.** The simulation keeps the high score in the world state. `main.ts` reads it
+    from `localStorage` at the start and writes it at game over.
+
+33. **Kill particles are made now, not in M8.** The first review of the game feel needs to show a
+    kill and a player death. The pooled particle burst is in `view/effects/particles.ts`. Bloom,
+    screen shake, hit-stop and sound stay in M8.
+
+34. **Small birds are three instanced meshes** (bodies, left wings, right wings), so the hinged
+    wings cost 3 draw calls for all birds.
+
+35. **Replay test.** The input record is a list of actions that does not read the world. It
+    moves the ship from side to side with fire held. The test compares the final score, stage,
+    lives and state of three runs with the same seed.

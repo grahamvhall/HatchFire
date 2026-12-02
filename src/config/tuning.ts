@@ -34,9 +34,55 @@ export const SHIELD_DURATION = 2.5;
 export const SHIELD_COOLDOWN = 5.0;
 export const SHIELD_RADIUS = 1.4;
 
+// Game state timers
+export const STAGE_INTRO_TIME = 2.0;
+export const STAGE_CLEAR_TIME = 1.5;
+export const PLAYER_DEATH_TIME = 1.5;
+/** Time on the game over screen before a new game can start. */
+export const GAME_OVER_LOCK_TIME = 1.5;
+
+// Small birds (counts, dive speed, dive interval and divers by stage are in stages.ts)
+export const SMALL_BIRD_RADIUS = 0.5;
+export const MAX_SMALL_BIRDS = 18;
+/** Height of the top row of the formation. */
+export const FORMATION_TOP_Y = 11;
+export const FORMATION_SPACING_X = 2.0;
+export const FORMATION_SPACING_Y = 1.8;
+/** The grid moves from side to side by this distance each way. */
+export const FORMATION_SWAY_AMPLITUDE = 1.6;
+/** Time for one full side-to-side movement of the grid. */
+export const FORMATION_SWAY_PERIOD = 7;
+/** Time for a bird to fly from the top edge to its grid position at the stage start. */
+export const BIRD_ENTER_TIME = 1.4;
+/** Delay between the entries of two birds. */
+export const BIRD_ENTER_STAGGER = 0.12;
+/** Time for a bird to fly from the top edge back to its grid position after a dive. */
+export const BIRD_RETURN_TIME = 1.2;
+/** Height above the top edge where birds enter and return. */
+export const BIRD_TOP_MARGIN = 1.5;
+
+// Dive path (see sim/systems/dive.ts for the shape)
+/** Time after the stage start before the first dive. */
+export const DIVE_FIRST_DELAY = 2.5;
+/** The bird first moves this distance to the side and up, away from the ship. */
+export const DIVE_PEEL_X = 2.4;
+export const DIVE_PEEL_Y = 1.4;
+/** The widest point of the curve, as a distance to the side of the start point. */
+export const DIVE_SWING_X = 5.0;
+/** Height above the ship line at which the curve passes the ship position. */
+export const DIVE_PASS_HEIGHT = 0.4;
+/** Distance to the side that the bird moves after it passes the ship. */
+export const DIVE_EXIT_X = 3.0;
+
 // Enemy bullets
 export const ENEMY_BULLET_SPEED = 10;
 export const ENEMY_MAX_BULLETS = 4;
+export const ENEMY_BULLET_HALF_W = 0.1;
+export const ENEMY_BULLET_HALF_H = 0.3;
+/** Time between enemy shots, if a bullet is free. */
+export const ENEMY_FIRE_INTERVAL = 0.9;
+/** An enemy fires only when it is this distance or more above the ship line. */
+export const ENEMY_FIRE_MIN_HEIGHT = 5;
 
 // Eggs and large birds (values by stage are in stages.ts)
 export const EGG_COUNT = 8;

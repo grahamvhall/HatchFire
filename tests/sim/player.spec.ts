@@ -13,7 +13,16 @@ import {
 import { createActions, type Actions } from '../../src/sim/actions';
 import { countAlive } from '../../src/sim/entities/bullet';
 import { EventType } from '../../src/sim/events';
-import { createWorld, stepWorld, type World } from '../../src/sim/world';
+import { firePlayerBullets } from '../../src/sim/systems/fire';
+import { movePlayer, movePlayerBullets } from '../../src/sim/systems/movement';
+import { createWorld, type World } from '../../src/sim/world';
+
+/** The player systems of one step, with no game states and no enemies. */
+function stepWorld(world: World, actions: Actions): void {
+  movePlayerBullets(world);
+  movePlayer(world, actions);
+  firePlayerBullets(world, actions);
+}
 
 function run(world: World, actions: Actions, steps: number): void {
   for (let i = 0; i < steps; i++) stepWorld(world, actions);

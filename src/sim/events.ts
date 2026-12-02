@@ -5,13 +5,26 @@
  * Event objects are made once, so the simulation step does not allocate.
  */
 export const enum EventType {
+  GameStarted,
+  /** value: stage number */
+  StageIntro,
+  StageCleared,
   PlayerFired,
+  PlayerHit,
+  PlayerRespawned,
+  /** value: points */
+  EnemyKilled,
+  EnemyFired,
+  DiveStarted,
+  ExtraLife,
+  GameOver,
 }
 
 export interface GameEvent {
   type: EventType;
   x: number;
   y: number;
+  value: number;
 }
 
 const EVENT_QUEUE_SIZE = 64;
@@ -22,17 +35,18 @@ export class EventQueue {
 
   constructor() {
     for (let i = 0; i < EVENT_QUEUE_SIZE; i++) {
-      this.items.push({ type: EventType.PlayerFired, x: 0, y: 0 });
+      this.items.push({ type: EventType.GameStarted, x: 0, y: 0, value: 0 });
     }
   }
 
   /** Add an event. If the queue is full, the event is dropped. */
-  emit(type: EventType, x: number, y: number): void {
+  emit(type: EventType, x = 0, y = 0, value = 0): void {
     const item = this.items[this.count];
     if (!item) return;
     item.type = type;
     item.x = x;
     item.y = y;
+    item.value = value;
     this.count++;
   }
 

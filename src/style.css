@@ -1,6 +1,11 @@
 :root {
   color-scheme: dark;
   --bg: #010103;
+  --text: #cfe6ff;
+  --dim: #6f8fb3;
+  --ship: #5fd0ff;
+  --fire: #ffb347;
+  --font: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 }
 
 * {
@@ -23,17 +28,23 @@ body {
 body {
   display: flex;
   justify-content: center;
-  font-family: system-ui, sans-serif;
-  color: #cfe6ff;
+  font-family: var(--font);
+  color: var(--text);
+}
+
+[hidden] {
+  display: none !important;
 }
 
 /*
  * The stage holds the canvas. On a wide screen it is a 9:16 column in the
  * centre with a dark border on each side. On a phone in portrait it fills
- * the screen.
+ * the screen. Text sizes use the stage width (cqw), so the HUD has the same
+ * proportions on all screens.
  */
 #stage {
   position: relative;
+  container-type: inline-size;
   height: 100vh;
   height: 100dvh;
   width: min(100vw, calc(100vh * 9 / 16));
@@ -46,6 +57,151 @@ body {
   height: 100%;
 }
 
+/* HUD */
+#hud {
+  position: absolute;
+  inset: 0;
+  padding: max(3.5cqw, env(safe-area-inset-top)) 5cqw max(3.5cqw, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+}
+
+.hud-right {
+  align-items: flex-end;
+}
+
+.hud-label {
+  font-size: 2.8cqw;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+}
+
+.hud-value {
+  font-size: 4.6cqw;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 2cqw rgb(95 208 255 / 60%);
+}
+
+.hud-lives {
+  font-size: 3.6cqw;
+  letter-spacing: 0.35em;
+  color: var(--ship);
+  text-shadow: 0 0 2cqw rgb(95 208 255 / 70%);
+}
+
+/* Messages in the centre of the playfield */
+.label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 6cqw;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-shadow: 0 0 3cqw #3fb6ff;
+  pointer-events: none;
+}
+
+/* Title and game over screens */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  padding: 8cqw;
+  text-align: center;
+}
+
+.wordmark {
+  margin: 0 0 6cqw;
+  font-size: 13cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ship);
+  text-shadow: 0 0 5cqw rgb(95 208 255 / 55%);
+}
+
+.wordmark span {
+  color: var(--fire);
+  text-shadow: 0 0 5cqw rgb(255 140 60 / 65%);
+}
+
+.heading {
+  margin: 0;
+  font-size: 9cqw;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  color: var(--fire);
+  text-shadow: 0 0 4cqw rgb(255 140 60 / 60%);
+}
+
+.result {
+  margin: 0;
+  font-size: 5.5cqw;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-new {
+  font-size: 3.6cqw;
+  letter-spacing: 0.25em;
+  color: var(--fire);
+}
+
+.hint {
+  margin: 0;
+  font-size: 3cqw;
+  line-height: 1.8;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+
+.button {
+  font: inherit;
+  font-size: 5cqw;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  min-width: 46cqw;
+  min-height: 48px;
+  padding: 3.4cqw 6cqw;
+  color: var(--bg);
+  background: var(--ship);
+  border: 0;
+  border-radius: 1.2cqw;
+  box-shadow: 0 0 6cqw rgb(95 208 255 / 45%);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button:hover {
+  background: #9be3ff;
+}
+
+.button:focus-visible {
+  outline: 0.8cqw solid var(--fire);
+  outline-offset: 1cqw;
+}
+
 #fatal {
   position: absolute;
   inset: 0;
@@ -53,25 +209,4 @@ body {
   place-items: center;
   padding: 2rem;
   text-align: center;
-}
-
-#fatal[hidden] {
-  display: none;
-}
-
-.label {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.4em;
-  text-indent: 0.4em;
-  text-shadow: 0 0 12px #3fb6ff;
-  pointer-events: none;
-}
-
-.label[hidden] {
-  display: none;
 }

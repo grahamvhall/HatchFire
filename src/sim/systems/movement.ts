@@ -10,6 +10,7 @@ export function movePlayer(world: World, actions: Actions): void {
     player.vx = 0;
     return;
   }
+  if (player.invulnerable > 0) player.invulnerable -= SIM_STEP;
 
   const axis = Math.max(-1, Math.min(1, actions.moveAxis));
   const limit = PLAYFIELD_W / 2 - player.radius;
@@ -23,11 +24,25 @@ export function movePlayerBullets(world: World): void {
   const top = PLAYFIELD_H / 2;
   const bullets = world.playerBullets;
   for (let i = 0; i < bullets.length; i++) {
-    const bullet = bullets[i];
-    if (!bullet || !bullet.alive) continue;
+    const bullet = bullets[i]!;
+    if (!bullet.alive) continue;
     bullet.prevY = bullet.y;
     bullet.x += bullet.vx * SIM_STEP;
     bullet.y += bullet.vy * SIM_STEP;
     if (bullet.y - bullet.halfH > top) bullet.alive = false;
+  }
+}
+
+/** Enemy bullets move down and are removed below the playfield. */
+export function moveEnemyBullets(world: World): void {
+  const bottom = -PLAYFIELD_H / 2;
+  const bullets = world.enemyBullets;
+  for (let i = 0; i < bullets.length; i++) {
+    const bullet = bullets[i]!;
+    if (!bullet.alive) continue;
+    bullet.prevY = bullet.y;
+    bullet.x += bullet.vx * SIM_STEP;
+    bullet.y += bullet.vy * SIM_STEP;
+    if (bullet.y + bullet.halfH < bottom) bullet.alive = false;
   }
 }

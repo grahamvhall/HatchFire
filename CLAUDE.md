@@ -41,4 +41,5 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 
 - M0 Scaffold: complete.
 - M1 Player: complete.
-- Next: M2 Stage 1 (the first review of the game feel).
+- M2 Stage 1: complete. Waiting for approval of the dive paths (order rule in section 7).
+- Next: M3 Shield and stage 2.

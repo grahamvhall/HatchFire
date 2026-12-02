@@ -22,7 +22,11 @@ export function createBulletPool(size: number, halfW: number, halfH: number): Bu
 export function countAlive(pool: readonly Bullet[]): number {
   let n = 0;
   for (let i = 0; i < pool.length; i++) {
-    if (pool[i]?.alive) n++;
+    if (pool[i]!.alive) n++;
   }
   return n;
+}
+
+export function clearBullets(pool: readonly Bullet[]): void {
+  for (let i = 0; i < pool.length; i++) pool[i]!.alive = false;
 }

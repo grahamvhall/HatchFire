@@ -11,6 +11,8 @@ export interface Player {
   alive: boolean;
   /** Time until the next shot is possible. */
   fireCooldown: number;
+  /** Time for which hits have no effect, after the ship appears again. */
+  invulnerable: number;
 }
 
 export function createPlayer(): Player {
@@ -23,5 +25,17 @@ export function createPlayer(): Player {
     radius: PLAYER_RADIUS,
     alive: true,
     fireCooldown: 0,
+    invulnerable: 0,
   };
+}
+
+/** Put the ship back in the centre. */
+export function resetPlayer(player: Player, invulnerable: number): void {
+  player.x = 0;
+  player.prevX = 0;
+  player.y = PLAYER_Y;
+  player.vx = 0;
+  player.alive = true;
+  player.fireCooldown = 0;
+  player.invulnerable = invulnerable;
 }
