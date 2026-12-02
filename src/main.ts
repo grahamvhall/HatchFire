@@ -21,6 +21,7 @@ import { EventType } from './sim/events';
 import { GameState } from './sim/stateMachine';
 import { createWorld, quitToTitle, startGame, stepWorld } from './sim/world';
 import { DebugOverlay } from './view/debug';
+import { Planet } from './view/effects/planet';
 import { Starfield } from './view/effects/starfield';
 import { GameView } from './view/gameView';
 import { Hud } from './view/hud';
@@ -59,6 +60,8 @@ async function start(): Promise<void> {
   const view = await createView(stage);
   const starfield = new Starfield(view.cameraDistance());
   view.scene.add(starfield.group);
+  const planet = new Planet(view.cameraDistance());
+  view.scene.add(planet.group);
   view.scene.add(createPlayfieldFrame());
   document.documentElement.dataset.backend = view.backendName;
 
@@ -242,6 +245,7 @@ async function start(): Promise<void> {
       }
       world.events.clear();
       starfield.update(dt);
+      planet.update(dt);
 
       if (world.state === GameState.GameOver && world.highScore > savedHighScore) {
         savedHighScore = world.highScore;
@@ -265,6 +269,8 @@ async function start(): Promise<void> {
     // Tilt parallax: a view effect only.
     view.setParallax(tilt.parallaxX(), tilt.parallaxY());
     starfield.setParallax(tilt.parallaxX(), tilt.parallaxY());
+    // The camera moves a small distance with the ship, which gives depth against the stars.
+    view.follow(inGame() ? world.player.x : 0);
 
     // Draw with interpolation between the last two simulation states.
     gameView.draw(world, accumulator / SIM_STEP, paused ? 0 : dt);

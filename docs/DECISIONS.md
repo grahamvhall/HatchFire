@@ -367,3 +367,39 @@ changes from it. Newest entries are at the bottom.
 
 86. **First load size.** The JavaScript is 245 kB with gzip compression. The target is less than
     400 kB.
+
+## More 3D (after M9)
+
+87. **Depth is in the view only.** The owner asked for more 3D. Gameplay stays on the flat plane:
+    collisions, movement and paths use x and y only, and no simulation file changed. All the
+    changes below are in `src/view`.
+
+88. **Movement out of the plane is small.** A small bird in a dive comes up to 0.9 units toward
+    the camera in the middle of the dive. With the camera at approximately 60 units, this moves
+    its place on the screen by less than 0.15 units at the playfield sides, so a bullet still
+    hits where the bird appears. Birds in the grid and the ship move 0.1 units.
+
+89. **Rotation.** Small birds tip their nose toward the camera and roll into a turn. Eggs spin
+    about their long axis and nod. The crack does not spin, so it stays on the front. Large birds
+    pitch with the swoop. Their roll is small (0.16 rad) so that the two wings always show: a
+    hidden wing would look like a wing that was shot off.
+
+90. **Fortress.** The hull is a curved wall (the sides are 1.3 units behind the centre, and each
+    lower row is 0.14 behind the row above). The fortress leans toward the camera and turns
+    slowly from side to side by 0.09 rad. A dark drum inside the band shows through a gap.
+
+91. **Debris.** A kill throws solid shards that tumble and fly toward the camera, from one pooled
+    `InstancedMesh` of 140 tetrahedra (1 draw call).
+
+92. **Camera.** The tilt is 6.5 degrees (it was 4), so the lower edge of the playfield is
+    approximately 3% wider on the screen than the upper edge. The camera moves 2.2% of the ship
+    position to the side. Tilt parallax and this movement together are limited to 0.3 units
+    (1.7% of the playfield width).
+
+93. **Lights and background.** A pink light from behind and a blue fill light give the facets
+    bright edges. A small ringed planet is far behind the stars in the top right corner. The egg
+    and large-bird colours are darker than before, so that the bloom does not hide their facets.
+
+94. **Ship model.** The ship now has a canopy, two swept wings that slope down, two upright tail
+    fins and an engine flame that flickers. Its visible half-width (0.68) is larger than its
+    collision radius (0.55), so a hit on a wing tip does not destroy it.

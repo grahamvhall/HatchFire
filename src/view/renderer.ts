@@ -8,13 +8,17 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { PLAYFIELD_H, PLAYFIELD_W } from '../config/tuning';
 
 const CAMERA_FOV_DEG = 30;
-const CAMERA_TILT_DEG = 4;
+const CAMERA_TILT_DEG = 6.5;
 /** Extra space around the playfield so that the tilted view does not clip its edges. */
-const CAMERA_FIT_MARGIN = 1.03;
+const CAMERA_FIT_MARGIN = 1.045;
 const MAX_PIXEL_RATIO = 2;
 const BACKGROUND_COLOR = 0x03040a;
 /** Part of the parallax offset that moves the camera. The rest moves the starfield. */
 const CAMERA_PARALLAX = 0.75;
+/** The camera moves this part of the ship position to the side, for depth. */
+const CAMERA_FOLLOW = 0.022;
+/** Limit of the camera movement from parallax and follow, in playfield units. */
+const MAX_CAMERA_OFFSET = 0.3;
 /** The camera shake cannot move the view by more than 2% of the playfield width. */
 const MAX_SHAKE = PLAYFIELD_W * 0.02;
 
@@ -43,6 +47,8 @@ export interface View {
   readonly backendName: string;
   /** Move the camera a small distance (tilt parallax). A view effect only. */
   setParallax(x: number, y: number): void;
+  /** Give the ship position. The camera moves a small distance to the side with it. */
+  follow(shipX: number): void;
   /** Start a camera shake. amount is in playfield units and duration is in seconds. */
   shake(amount: number, duration: number): void;
   /** Current quality level: 0 is the best. */
@@ -87,6 +93,7 @@ export async function createView(container: HTMLElement): Promise<View> {
   let baseY = 0;
   let parallaxX = 0;
   let parallaxY = 0;
+  let followX = 0;
   let level = 0;
   let shakeAmount = 0;
   let shakeTime = 0;
@@ -128,6 +135,9 @@ export async function createView(container: HTMLElement): Promise<View> {
       parallaxX = x * CAMERA_PARALLAX;
       parallaxY = y * CAMERA_PARALLAX;
     },
+    follow: (shipX) => {
+      followX = shipX * CAMERA_FOLLOW;
+    },
     shake: (amount, duration) => {
       // A new shake does not make a stronger shake that is in progress weaker.
       const current = shakeAmount * (shakeTime / shakeDuration);
@@ -153,7 +163,11 @@ export async function createView(container: HTMLElement): Promise<View> {
         shakeX = (Math.random() * 2 - 1) * size;
         shakeY = (Math.random() * 2 - 1) * size;
       }
-      camera.position.x = parallaxX + shakeX;
+      const offsetX = Math.max(
+        -MAX_CAMERA_OFFSET,
+        Math.min(MAX_CAMERA_OFFSET, parallaxX + followX),
+      );
+      camera.position.x = offsetX + shakeX;
       camera.position.y = baseY + parallaxY + shakeY;
 
       if (QUALITY_LEVELS[level]!.bloom) pipeline.render();
