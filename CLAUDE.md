@@ -43,4 +43,5 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 - M1 Player: complete.
 - M2 Stage 1: complete.
 - M3 Shield and stage 2: complete.
-- Next: M4 Stages 3 and 4.
+- M4 Stages 3 and 4: complete.
+- Next: M5 Stage 5.

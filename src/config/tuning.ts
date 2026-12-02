@@ -84,9 +84,40 @@ export const ENEMY_FIRE_INTERVAL = 0.9;
 /** An enemy fires only when it is this distance or more above the ship line. */
 export const ENEMY_FIRE_MIN_HEIGHT = 5;
 
-// Eggs and large birds (values by stage are in stages.ts)
+// Eggs (hatch times by stage are in stages.ts)
 export const EGG_COUNT = 8;
+export const EGG_RADIUS = 0.5;
+/** Speed at which an egg comes down from the top edge to its start height. */
+export const EGG_ENTER_SPEED = 7;
+/** Start heights of the eggs are between these two values. */
+export const EGG_START_Y_MIN = 4;
+export const EGG_START_Y_MAX = 11;
+/** Slow descent after the entry, down to EGG_FLOOR_Y. */
+export const EGG_DESCENT_SPEED = 0.25;
+export const EGG_FLOOR_Y = -1;
+/** Movement to the side. An egg that leaves one side comes back at the other side. */
+export const EGG_DRIFT_SPEED = 2.2;
+/** Up and down sway on the sine path. */
+export const EGG_SWAY_AMPLITUDE = 0.9;
+export const EGG_SWAY_PERIOD = 2.4;
+/** Time in the Cracking state before the hatch. */
+export const EGG_CRACK_TIME = 1.2;
+
+// Large birds (speeds by stage are in stages.ts)
 export const WING_REGROW_TIME = 3.0;
+export const LARGE_BIRD_BODY_RADIUS = 0.6;
+/** Each wing is a rectangle at this distance to the side of the body centre. */
+export const LARGE_BIRD_WING_OFFSET_X = 1.05;
+export const LARGE_BIRD_WING_HALF_W = 0.6;
+export const LARGE_BIRD_WING_HALF_H = 0.28;
+/** A swoop starts from a height between these two values. */
+export const LARGE_BIRD_TOP_MIN = 5;
+export const LARGE_BIRD_TOP_MAX = 11;
+/** Height above the ship line at the bottom of a swoop. */
+export const LARGE_BIRD_SWOOP_CLEARANCE = 0.4;
+/** Parts of the bird speed that go to the side and up or down. */
+export const LARGE_BIRD_SIDE_FACTOR = 0.6;
+export const LARGE_BIRD_VERTICAL_FACTOR = 0.8;
 
 // Fortress
 export const FORTRESS_DESCENT_SPEED = 0.25;

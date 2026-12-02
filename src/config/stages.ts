@@ -43,7 +43,7 @@ export const STAGES_PER_CYCLE = STAGES.length;
  * last of these stages, the game goes back to stage 1. This constant goes
  * when all five stages are made.
  */
-export const IMPLEMENTED_STAGES = 2;
+export const IMPLEMENTED_STAGES = 4;
 
 /** Difficulty multiplier after a number of completed cycles (0 for the first cycle). */
 export function difficultyFactor(completedCycles: number): number {

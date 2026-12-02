@@ -1,7 +1,7 @@
 import { SIM_STEP } from '../../src/config/tuning';
 import { createActions, type Actions } from '../../src/sim/actions';
 import { GameState } from '../../src/sim/stateMachine';
-import { createWorld, stepWorld, type World } from '../../src/sim/world';
+import { createWorld, startGame, stepWorld, type World } from '../../src/sim/world';
 
 export const IDLE: Readonly<Actions> = createActions();
 export const FIRE: Readonly<Actions> = { ...createActions(), fire: true };
@@ -34,5 +34,15 @@ export function playingWorld(seed = 1): World {
   stepWorld(world, FIRE);
   stepWorld(world, IDLE);
   if (!runUntil(world, GameState.Playing)) throw new Error('The stage did not start');
+  return world;
+}
+
+/** A world in the Playing state of a stage (0 to 4) and a cycle, with attacks off. */
+export function playingStage(stage: number, cycle = 0, seed = 1): World {
+  const world = createWorld(seed);
+  startGame(world, stage, cycle);
+  if (!runUntil(world, GameState.Playing)) throw new Error('The stage did not start');
+  world.diveTimer = 99999;
+  world.enemyFireTimer = 99999;
   return world;
 }

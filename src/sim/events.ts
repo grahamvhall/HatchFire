@@ -17,6 +17,12 @@ export const enum EventType {
   EnemyFired,
   DiveStarted,
   ExtraLife,
+  /** An egg becomes a large bird. */
+  EggHatched,
+  /** A wing of a large bird is shot off. value: points */
+  WingHit,
+  /** value: points */
+  LargeBirdKilled,
   ShieldOn,
   ShieldOff,
   /** An enemy bullet is destroyed by the shield. */

@@ -5,6 +5,7 @@
 import { difficultyFactor, IMPLEMENTED_STAGES, STAGES, STAGES_PER_CYCLE } from '../config/stages';
 import {
   DIVE_FIRST_DELAY,
+  EGG_COUNT,
   ENEMY_BULLET_HALF_H,
   ENEMY_BULLET_HALF_W,
   ENEMY_FIRE_INTERVAL,
@@ -24,6 +25,8 @@ import {
 } from '../config/tuning';
 import type { Actions } from './actions';
 import { clearBullets, createBulletPool, type Bullet } from './entities/bullet';
+import { createEggPool, type Egg } from './entities/egg';
+import { createLargeBirdPool, type LargeBird } from './entities/largeBird';
 import { createPlayer, resetPlayer, type Player } from './entities/player';
 import { countAliveBirds, createSmallBirdPool, type SmallBird } from './entities/smallBird';
 import { EventQueue, EventType } from './events';
@@ -31,10 +34,12 @@ import { Rng } from './rng';
 import { GameState } from './stateMachine';
 import { collidePlayer, collidePlayerBullets } from './systems/collision';
 import { scheduleDives } from './systems/dive';
+import { spawnEggs, updateEggs } from './systems/eggs';
 import { updateShield } from './systems/shield';
 import { fireEnemyBullets } from './systems/enemyFire';
 import { firePlayerBullets } from './systems/fire';
 import { spawnFormation, updateFormation } from './systems/formation';
+import { updateLargeBirds } from './systems/largeBirds';
 import { moveEnemyBullets, movePlayer, movePlayerBullets } from './systems/movement';
 
 export interface World {
@@ -70,6 +75,10 @@ export interface World {
   playerBullets: Bullet[];
   enemyBullets: Bullet[];
   birds: SmallBird[];
+  eggs: Egg[];
+  largeBirds: LargeBird[];
+  /** Large bird speed of the current stage. */
+  largeBirdSpeed: number;
 
   /** Small-bird values of the current stage. */
   birdDiveSpeed: number;
@@ -103,6 +112,9 @@ export function createWorld(seed: number, highScore = 0): World {
     playerBullets: createBulletPool(PLAYER_MAX_BULLETS, PLAYER_BULLET_HALF_W, PLAYER_BULLET_HALF_H),
     enemyBullets: createBulletPool(ENEMY_MAX_BULLETS, ENEMY_BULLET_HALF_W, ENEMY_BULLET_HALF_H),
     birds: createSmallBirdPool(MAX_SMALL_BIRDS),
+    eggs: createEggPool(EGG_COUNT),
+    largeBirds: createLargeBirdPool(EGG_COUNT),
+    largeBirdSpeed: 0,
     birdDiveSpeed: 0,
     birdDiveInterval: 1,
     birdMaxDivers: 0,
@@ -120,7 +132,17 @@ export function setState(world: World, state: GameState): void {
 
 function clearEnemies(world: World): void {
   for (let i = 0; i < world.birds.length; i++) world.birds[i]!.alive = false;
+  for (let i = 0; i < world.eggs.length; i++) world.eggs[i]!.alive = false;
+  for (let i = 0; i < world.largeBirds.length; i++) world.largeBirds[i]!.alive = false;
   clearBullets(world.enemyBullets);
+}
+
+/** Number of enemies that must be dead for a stage clear. */
+export function countEnemies(world: World): number {
+  let n = countAliveBirds(world.birds);
+  for (let i = 0; i < world.eggs.length; i++) if (world.eggs[i]!.alive) n++;
+  for (let i = 0; i < world.largeBirds.length; i++) if (world.largeBirds[i]!.alive) n++;
+  return n;
 }
 
 function enterStageIntro(world: World): void {
@@ -130,14 +152,17 @@ function enterStageIntro(world: World): void {
   world.events.emit(EventType.StageIntro, 0, 0, world.stageNumber);
 }
 
-/** Start a new game from the title screen or the game over screen. */
-export function startGame(world: World): void {
+/**
+ * Start a new game from the title screen or the game over screen.
+ * The debug menu and the tests can start at a later stage or cycle.
+ */
+export function startGame(world: World, stage = 0, cycle = 0): void {
   world.score = 0;
   world.lives = START_LIVES;
   world.nextExtraLife = EXTRA_LIFE_FIRST;
-  world.stage = 0;
-  world.cycle = 0;
-  world.stageNumber = 1;
+  world.stage = Math.max(0, Math.min(STAGES_PER_CYCLE - 1, Math.floor(stage)));
+  world.cycle = Math.max(0, Math.floor(cycle));
+  world.stageNumber = world.cycle * STAGES_PER_CYCLE + world.stage + 1;
   clearBullets(world.playerBullets);
   resetPlayer(world.player, 0);
   world.events.emit(EventType.GameStarted);
@@ -154,6 +179,10 @@ function spawnStage(world: World): void {
     world.diveTimer = DIVE_FIRST_DELAY;
     world.enemyFireTimer = DIVE_FIRST_DELAY + ENEMY_FIRE_INTERVAL / 2;
     spawnFormation(world, def.rows);
+  } else if (def.kind === 'eggs') {
+    world.largeBirdSpeed = def.largeBirdSpeed;
+    world.enemyFireTimer = ENEMY_FIRE_INTERVAL;
+    spawnEggs(world, def.hatchTimeMin, def.hatchTimeMax);
   }
 }
 
@@ -181,6 +210,8 @@ function stepPlayer(world: World, actions: Actions): void {
 function stepEnemies(world: World, attack: boolean): void {
   moveEnemyBullets(world);
   updateFormation(world);
+  updateEggs(world);
+  updateLargeBirds(world);
   if (attack) {
     scheduleDives(world);
     fireEnemyBullets(world);
@@ -214,7 +245,7 @@ export function stepWorld(world: World, actions: Actions): void {
       collidePlayerBullets(world);
       collidePlayer(world);
       // A hit in this step has priority: the stage clear comes after the ship appears again.
-      if (world.state === GameState.Playing && countAliveBirds(world.birds) === 0) {
+      if (world.state === GameState.Playing && countEnemies(world) === 0) {
         world.events.emit(EventType.StageCleared);
         setState(world, GameState.StageClear);
       }

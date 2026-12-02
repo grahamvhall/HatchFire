@@ -3,6 +3,7 @@
  */
 import { AmbientLight, DirectionalLight, type Scene } from 'three/webgpu';
 import {
+  EGG_COUNT,
   ENEMY_BULLET_HALF_H,
   ENEMY_BULLET_HALF_W,
   ENEMY_MAX_BULLETS,
@@ -11,6 +12,7 @@ import {
   PLAYER_BULLET_HALF_W,
   PLAYER_MAX_BULLETS,
   PLAYER_SPEED,
+  SCORE_EGG,
 } from '../config/tuning';
 import { EventType, type GameEvent } from '../sim/events';
 import { GameState } from '../sim/stateMachine';
@@ -18,6 +20,8 @@ import type { World } from '../sim/world';
 import { Particles } from './effects/particles';
 import { ShieldMesh } from './effects/shield';
 import { BulletMeshes } from './meshes/bullets';
+import { EggMeshes } from './meshes/eggs';
+import { LargeBirdMeshes } from './meshes/largeBirds';
 import { createPlayerShip, type PlayerShipMesh } from './meshes/playerShip';
 import { SmallBirdMeshes } from './meshes/smallBirds';
 
@@ -31,6 +35,8 @@ const SHIP_BLINK_RATE = 9;
 const PLAYER_BULLET_COLOR = 0xfff6c8;
 const ENEMY_BULLET_COLOR = 0xff7a2e;
 const SMALL_BIRD_BURST_COLOR = 0xff6fa8;
+const EGG_BURST_COLOR = 0xffe7a3;
+const LARGE_BIRD_BURST_COLOR = 0xb49bff;
 const PLAYER_BURST_COLOR = 0x8fe4ff;
 const PLAYER_BURST_COLOR_2 = 0xffffff;
 const SHIELD_BURST_COLOR = 0x7fe9ff;
@@ -40,6 +46,8 @@ export class GameView {
   private readonly playerBullets: BulletMeshes;
   private readonly enemyBullets: BulletMeshes;
   private readonly smallBirds: SmallBirdMeshes;
+  private readonly eggs: EggMeshes;
+  private readonly largeBirds: LargeBirdMeshes;
   private readonly particles: Particles;
   private readonly shield: ShieldMesh;
 
@@ -71,6 +79,12 @@ export class GameView {
     this.smallBirds = new SmallBirdMeshes(MAX_SMALL_BIRDS);
     scene.add(this.smallBirds.group);
 
+    this.eggs = new EggMeshes(EGG_COUNT);
+    scene.add(this.eggs.group);
+
+    this.largeBirds = new LargeBirdMeshes(EGG_COUNT);
+    scene.add(this.largeBirds.group);
+
     this.particles = new Particles();
     scene.add(this.particles.mesh);
 
@@ -82,7 +96,25 @@ export class GameView {
   onEvent(event: GameEvent): void {
     switch (event.type) {
       case EventType.EnemyKilled:
-        this.particles.burst(event.x, event.y, SMALL_BIRD_BURST_COLOR, 14, 7, 0.55);
+        // 50 points is an egg. The other values are small birds.
+        this.particles.burst(
+          event.x,
+          event.y,
+          event.value === SCORE_EGG ? EGG_BURST_COLOR : SMALL_BIRD_BURST_COLOR,
+          14,
+          7,
+          0.55,
+        );
+        break;
+      case EventType.EggHatched:
+        this.particles.burst(event.x, event.y, EGG_BURST_COLOR, 18, 6, 0.6);
+        break;
+      case EventType.WingHit:
+        this.particles.burst(event.x, event.y, LARGE_BIRD_BURST_COLOR, 10, 6, 0.45);
+        break;
+      case EventType.LargeBirdKilled:
+        this.particles.burst(event.x, event.y, LARGE_BIRD_BURST_COLOR, 34, 10, 0.9);
+        this.particles.burst(event.x, event.y, 0xffffff, 12, 5, 0.6);
         break;
       case EventType.PlayerHit:
         this.particles.burst(event.x, event.y, PLAYER_BURST_COLOR, 40, 11, 1.1);
@@ -116,6 +148,8 @@ export class GameView {
     this.playerBullets.draw(world.playerBullets, alpha);
     this.enemyBullets.draw(world.enemyBullets, alpha);
     this.smallBirds.draw(world.birds, alpha, dt);
+    this.eggs.draw(world.eggs, alpha, dt);
+    this.largeBirds.draw(world.largeBirds, alpha, dt);
     this.particles.update(dt);
     this.shield.draw(
       this.ship.root.position.x,

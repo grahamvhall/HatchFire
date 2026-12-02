@@ -4,7 +4,7 @@
 import { MAX_FRAME_TIME, SIM_STEP } from './config/tuning';
 import { InputManager } from './input/actions';
 import { GameState } from './sim/stateMachine';
-import { createWorld, stepWorld } from './sim/world';
+import { createWorld, startGame, stepWorld } from './sim/world';
 import { Starfield } from './view/effects/starfield';
 import { GameView } from './view/gameView';
 import { Hud } from './view/hud';
@@ -66,7 +66,7 @@ async function start(): Promise<void> {
   });
 
   if (import.meta.env.DEV) {
-    (window as unknown as { hatchfire: unknown }).hatchfire = { world };
+    (window as unknown as { hatchfire: unknown }).hatchfire = { world, startGame };
   }
 
   let last = performance.now();

@@ -164,3 +164,33 @@ changes from it. Newest entries are at the bottom.
 
 40. **Shield timers** run in all states in which the ship is in play (StageIntro, Playing and
     StageClear).
+
+## M4 Stages 3 and 4
+
+41. **Egg path.** An egg comes down from the top edge at `EGG_ENTER_SPEED` to a random start
+    height, then moves to the side at `EGG_DRIFT_SPEED`, sways up and down on a sine path, and
+    descends slowly to `EGG_FLOOR_Y`. An egg that leaves one side comes back at the other side.
+    The hatch timer starts when the egg is on the playfield. The egg is in the Cracking state for
+    the last `EGG_CRACK_TIME` (1.2 s).
+
+42. **Large bird flight.** The bird moves to the side at a constant speed and turns at the
+    playfield sides. Up and down, it moves on a smooth curve from its height to
+    `LARGE_BIRD_SWOOP_CLEARANCE` above the ship line (Swooping), then to a random height
+    (Climbing). The speed of the stage is divided between the two directions with
+    `LARGE_BIRD_SIDE_FACTOR` and `LARGE_BIRD_VERTICAL_FACTOR`.
+
+43. **Hit zones.** The body is a circle. Each wing is a rectangle to the side of the body. The
+    body has priority. A wing that is shot off is not a zone until it is back, so a bullet goes
+    through that space.
+
+44. **Missing wing.** A bird with one wing moves to the side of the missing wing and stays at the
+    playfield side until the wing is back. A bird with no wings keeps its direction.
+
+45. **Large bird against the ship.** The ship is destroyed. The large bird is not. With the shield
+    on, a large bird that touches the shield is destroyed and gives its body score.
+
+46. **Enemy fire in stages 3 and 4.** Large birds use the same fire timer and the same pool of 4
+    bullets as the small birds. Eggs do not fire.
+
+47. **Cracks.** A dark zigzag appears on the egg and gets longer, the egg shakes, and its colour
+    goes from cream to orange.
