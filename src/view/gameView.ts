@@ -21,6 +21,7 @@ import { Particles } from './effects/particles';
 import { ShieldMesh } from './effects/shield';
 import { BulletMeshes } from './meshes/bullets';
 import { EggMeshes } from './meshes/eggs';
+import { FortressMesh } from './meshes/fortress';
 import { LargeBirdMeshes } from './meshes/largeBirds';
 import { createPlayerShip, type PlayerShipMesh } from './meshes/playerShip';
 import { SmallBirdMeshes } from './meshes/smallBirds';
@@ -37,6 +38,8 @@ const ENEMY_BULLET_COLOR = 0xff7a2e;
 const SMALL_BIRD_BURST_COLOR = 0xff6fa8;
 const EGG_BURST_COLOR = 0xffe7a3;
 const LARGE_BIRD_BURST_COLOR = 0xb49bff;
+const FORTRESS_CELL_BURST_COLOR = 0x5dffc0;
+const FORTRESS_BURST_COLORS = [0x5dffc0, 0xffc94a, 0xffffff, 0xff8a3c];
 const PLAYER_BURST_COLOR = 0x8fe4ff;
 const PLAYER_BURST_COLOR_2 = 0xffffff;
 const SHIELD_BURST_COLOR = 0x7fe9ff;
@@ -48,6 +51,7 @@ export class GameView {
   private readonly smallBirds: SmallBirdMeshes;
   private readonly eggs: EggMeshes;
   private readonly largeBirds: LargeBirdMeshes;
+  private readonly fortress: FortressMesh;
   private readonly particles: Particles;
   private readonly shield: ShieldMesh;
 
@@ -85,6 +89,9 @@ export class GameView {
     this.largeBirds = new LargeBirdMeshes(EGG_COUNT);
     scene.add(this.largeBirds.group);
 
+    this.fortress = new FortressMesh();
+    scene.add(this.fortress.group);
+
     this.particles = new Particles();
     scene.add(this.particles.mesh);
 
@@ -120,6 +127,18 @@ export class GameView {
         this.particles.burst(event.x, event.y, PLAYER_BURST_COLOR, 40, 11, 1.1);
         this.particles.burst(event.x, event.y, PLAYER_BURST_COLOR_2, 20, 6, 0.8);
         break;
+      case EventType.FortressCellDestroyed:
+        this.particles.burst(event.x, event.y, FORTRESS_CELL_BURST_COLOR, 8, 5, 0.45);
+        break;
+      case EventType.FortressDestroyed:
+        // The fortress breaks apart: bursts across its full width.
+        for (let i = 0; i < 12; i++) {
+          const x = event.x + (i / 11 - 0.5) * 12;
+          const color = FORTRESS_BURST_COLORS[i % FORTRESS_BURST_COLORS.length]!;
+          this.particles.burst(x, event.y - 1.2, color, 18, 12, 1.6);
+        }
+        this.particles.burst(event.x, event.y, 0xffffff, 50, 16, 1.8);
+        break;
       case EventType.ShieldBlock:
         this.particles.burst(event.x, event.y, SHIELD_BURST_COLOR, 6, 5, 0.3);
         break;
@@ -150,6 +169,7 @@ export class GameView {
     this.smallBirds.draw(world.birds, alpha, dt);
     this.eggs.draw(world.eggs, alpha, dt);
     this.largeBirds.draw(world.largeBirds, alpha, dt);
+    this.fortress.draw(world.fortress, alpha, dt);
     this.particles.update(dt);
     this.shield.draw(
       this.ship.root.position.x,

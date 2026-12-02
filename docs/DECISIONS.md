@@ -194,3 +194,38 @@ changes from it. Newest entries are at the bottom.
 
 47. **Cracks.** A dark zigzag appears on the egg and gets longer, the egg shakes, and its colour
     goes from cream to orange.
+
+## M5 Stage 5
+
+48. **Fortress layout.** The fortress position is the centre of the band. The hull (14 x 4 cells
+    of 0.9 x 0.55) is below the band, and the pilot is 0.95 above it. A solid roof above the band
+    stops all bullets that do not hit the pilot.
+
+49. **Band.** The band is a ring of 24 cells with a radius of 4.5 that rotates about the vertical
+    axis. Gameplay is 2D, so a cell has the position `x = radius * sin(angle)` and a width that
+    goes to zero at the sides of the ring. Only the cells on the front half can be hit, and only
+    these are drawn. A gap moves across the front in 2 s and comes back after one turn (4 s).
+
+50. **Pilot.** A bullet can hit the pilot only if the hull column below it is open and the band
+    has a gap at that position at that time.
+
+51. **Fortress movement.** It comes in at `FORTRESS_ENTER_SPEED` to `FORTRESS_START_Y`, then
+    descends at `FORTRESS_DESCENT_SPEED` multiplied by the difficulty factor. The band speed does
+    not change with the difficulty. When the lower edge is `FORTRESS_REACH_CLEARANCE` above the
+    ship line, the player loses a life and the fortress moves back up
+    `FORTRESS_RETREAT_DISTANCE` (8 units). The shield and the invulnerable time do not stop this.
+
+52. **Pilot bonus.** 4,000 at the start height and 1,000 at the ship height, linear between
+    them, rounded to 10.
+
+53. **Fortress fire.** Each `FORTRESS_FIRE_INTERVAL` (1.3 s) a bullet drops from a random point
+    on the lower edge. It uses the same pool of 4 enemy bullets as the escort birds.
+
+54. **Escort squad.** 6 small birds in one row, `FORTRESS_ESCORT_GAP` below the fortress, with
+    the stage 1 dive values. The row comes down with the fortress but not lower than
+    `FORTRESS_ESCORT_MIN_HEIGHT` above the ship line. One dead bird is replaced each
+    `FORTRESS_ESCORT_RESPAWN` (5 s). When the pilot dies, the squad is destroyed with no points.
+
+55. **Cycle.** After stage 5 the cycle number goes up and stage 1 starts. The HUD stage number
+    continues (6, 7, ...). `startGame(world, stage, cycle)` can start at a later stage for tests
+    and for the debug menu.

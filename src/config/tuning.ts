@@ -126,6 +126,36 @@ export const FORTRESS_HULL_ROWS = 4;
 export const FORTRESS_BAND_CELLS = 24;
 export const FORTRESS_BAND_SPEED = 0.25;
 export const FORTRESS_ESCORT_COUNT = 6;
+/** Size of one hull cell. */
+export const FORTRESS_CELL_W = 0.9;
+export const FORTRESS_CELL_H = 0.55;
+/** Height of the fortress centre (the band) when the descent starts. */
+export const FORTRESS_START_Y = 11.5;
+/** Speed at which the fortress comes in from the top edge. */
+export const FORTRESS_ENTER_SPEED = 4;
+/** Distance from the fortress centre down to the centre of the top hull row. */
+export const FORTRESS_HULL_OFFSET_Y = 0.9;
+/** The band is a ring with this radius. Only the front half can be hit. */
+export const FORTRESS_BAND_RADIUS = 4.5;
+export const FORTRESS_BAND_HALF_H = 0.28;
+/** Distance from the fortress centre up to the pilot. */
+export const FORTRESS_PILOT_OFFSET_Y = 0.95;
+export const FORTRESS_PILOT_RADIUS = 0.5;
+/** Distance from the fortress centre up to the solid roof, which stops bullets. */
+export const FORTRESS_ROOF_OFFSET_Y = 0.45;
+/** The fortress reaches the ship when its lower edge is this distance above the ship line. */
+export const FORTRESS_REACH_CLEARANCE = 1.0;
+/** After it reaches the ship, the fortress moves back up by this distance, at this speed. */
+export const FORTRESS_RETREAT_DISTANCE = 8;
+export const FORTRESS_RETREAT_SPEED = 6;
+/** Time between bullets from the lower edge of the fortress. */
+export const FORTRESS_FIRE_INTERVAL = 1.3;
+/** Time before a dead escort bird is replaced. */
+export const FORTRESS_ESCORT_RESPAWN = 5;
+/** Distance from the lower edge of the fortress down to the escort row. */
+export const FORTRESS_ESCORT_GAP = 2.2;
+/** The escort row does not go lower than this distance above the ship line. */
+export const FORTRESS_ESCORT_MIN_HEIGHT = 6;
 
 // Difficulty by cycle
 export const CYCLE_DIFFICULTY_FACTOR = 1.12;

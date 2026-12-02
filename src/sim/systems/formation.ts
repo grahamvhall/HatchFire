@@ -30,6 +30,7 @@ export function spawnFormation(world: World, rows: readonly number[]): void {
 
   world.formationTime = 0;
   world.formationX = 0;
+  world.formationY = 0;
 
   let index = 0;
   for (let row = 0; row < rows.length; row++) {
@@ -64,13 +65,30 @@ function startReturn(world: World, bird: SmallBird): void {
   bird.startX = world.formationX + bird.slotX;
   bird.startY = TOP_Y;
   bird.ctrlX = bird.startX;
-  bird.ctrlY = (bird.startY + bird.slotY) / 2;
+  bird.ctrlY = (bird.startY + world.formationY + bird.slotY) / 2;
   bird.glideDelay = 0;
   bird.glideT = 0;
   bird.glideDuration = BIRD_RETURN_TIME;
   // No interpolation across the jump from the bottom to the top.
   bird.x = bird.prevX = bird.startX;
   bird.y = bird.prevY = bird.startY;
+}
+
+/**
+ * Bring one dead bird of the first `count` grid positions back from the top
+ * edge. The fortress stage uses this to replace its escort birds.
+ */
+export function respawnEscort(world: World, count: number): void {
+  for (let i = 0; i < count && i < world.birds.length; i++) {
+    const bird = world.birds[i]!;
+    if (bird.alive) continue;
+    bird.alive = true;
+    bird.vx = 0;
+    bird.vy = 0;
+    startReturn(world, bird);
+    bird.state = BirdState.Entering;
+    return;
+  }
 }
 
 /** Move the grid from side to side and move each bird by its state. */
@@ -89,11 +107,12 @@ export function updateFormation(world: World): void {
     bird.prevX = bird.x;
     bird.prevY = bird.y;
     const slotX = world.formationX + bird.slotX;
+    const slotY = world.formationY + bird.slotY;
 
     switch (bird.state) {
       case BirdState.InFormation:
         bird.x = slotX;
-        bird.y = bird.slotY;
+        bird.y = slotY;
         break;
 
       case BirdState.Entering:
@@ -105,7 +124,7 @@ export function updateFormation(world: World): void {
         bird.glideT += SIM_STEP / bird.glideDuration;
         const u = smoothstep(bird.glideT);
         bird.x = bezier2(bird.startX, bird.ctrlX, slotX, u);
-        bird.y = bezier2(bird.startY, bird.ctrlY, bird.slotY, u);
+        bird.y = bezier2(bird.startY, bird.ctrlY, slotY, u);
         if (bird.glideT >= 1) bird.state = BirdState.InFormation;
         break;
       }

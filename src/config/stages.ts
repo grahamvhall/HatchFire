@@ -24,6 +24,10 @@ export interface EggStage {
 
 export interface FortressStage {
   kind: 'fortress';
+  /** The escort birds use these dive values (the stage 1 rules). */
+  diveSpeed: number;
+  diveInterval: number;
+  maxDivers: number;
 }
 
 export type StageDef = SmallBirdStage | EggStage | FortressStage;
@@ -33,17 +37,10 @@ export const STAGES: readonly StageDef[] = [
   { kind: 'smallBirds', rows: [3, 4, 5, 6], diveSpeed: 11, diveInterval: 1.2, maxDivers: 3 },
   { kind: 'eggs', hatchTimeMin: 6, hatchTimeMax: 14, largeBirdSpeed: 7 },
   { kind: 'eggs', hatchTimeMin: 4, hatchTimeMax: 10, largeBirdSpeed: 9 },
-  { kind: 'fortress' },
+  { kind: 'fortress', diveSpeed: 9, diveInterval: 1.6, maxDivers: 2 },
 ];
 
 export const STAGES_PER_CYCLE = STAGES.length;
-
-/**
- * Number of stages that the simulation can play at this milestone. After the
- * last of these stages, the game goes back to stage 1. This constant goes
- * when all five stages are made.
- */
-export const IMPLEMENTED_STAGES = 4;
 
 /** Difficulty multiplier after a number of completed cycles (0 for the first cycle). */
 export function difficultyFactor(completedCycles: number): number {

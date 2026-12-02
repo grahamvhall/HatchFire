@@ -2,7 +2,7 @@
  * World state and the fixed-step update (design document, section 4).
  * Pure game logic: no three.js, no DOM, no browser API.
  */
-import { difficultyFactor, IMPLEMENTED_STAGES, STAGES, STAGES_PER_CYCLE } from '../config/stages';
+import { difficultyFactor, STAGES, STAGES_PER_CYCLE } from '../config/stages';
 import {
   DIVE_FIRST_DELAY,
   EGG_COUNT,
@@ -26,6 +26,7 @@ import {
 import type { Actions } from './actions';
 import { clearBullets, createBulletPool, type Bullet } from './entities/bullet';
 import { createEggPool, type Egg } from './entities/egg';
+import { createFortress, type Fortress } from './entities/fortress';
 import { createLargeBirdPool, type LargeBird } from './entities/largeBird';
 import { createPlayer, resetPlayer, type Player } from './entities/player';
 import { countAliveBirds, createSmallBirdPool, type SmallBird } from './entities/smallBird';
@@ -39,6 +40,7 @@ import { updateShield } from './systems/shield';
 import { fireEnemyBullets } from './systems/enemyFire';
 import { firePlayerBullets } from './systems/fire';
 import { spawnFormation, updateFormation } from './systems/formation';
+import { collideFortress, spawnFortress, updateFortress } from './systems/fortress';
 import { updateLargeBirds } from './systems/largeBirds';
 import { moveEnemyBullets, movePlayer, movePlayerBullets } from './systems/movement';
 
@@ -79,12 +81,15 @@ export interface World {
   largeBirds: LargeBird[];
   /** Large bird speed of the current stage. */
   largeBirdSpeed: number;
+  fortress: Fortress;
 
   /** Small-bird values of the current stage. */
   birdDiveSpeed: number;
   birdDiveInterval: number;
   birdMaxDivers: number;
   formationX: number;
+  /** Height offset of the grid. It is zero except for the escort row of the fortress. */
+  formationY: number;
   formationTime: number;
   diveTimer: number;
   enemyFireTimer: number;
@@ -115,10 +120,12 @@ export function createWorld(seed: number, highScore = 0): World {
     eggs: createEggPool(EGG_COUNT),
     largeBirds: createLargeBirdPool(EGG_COUNT),
     largeBirdSpeed: 0,
+    fortress: createFortress(),
     birdDiveSpeed: 0,
     birdDiveInterval: 1,
     birdMaxDivers: 0,
     formationX: 0,
+    formationY: 0,
     formationTime: 0,
     diveTimer: 0,
     enemyFireTimer: 0,
@@ -134,6 +141,7 @@ function clearEnemies(world: World): void {
   for (let i = 0; i < world.birds.length; i++) world.birds[i]!.alive = false;
   for (let i = 0; i < world.eggs.length; i++) world.eggs[i]!.alive = false;
   for (let i = 0; i < world.largeBirds.length; i++) world.largeBirds[i]!.alive = false;
+  world.fortress.alive = false;
   clearBullets(world.enemyBullets);
 }
 
@@ -142,6 +150,7 @@ export function countEnemies(world: World): number {
   let n = countAliveBirds(world.birds);
   for (let i = 0; i < world.eggs.length; i++) if (world.eggs[i]!.alive) n++;
   for (let i = 0; i < world.largeBirds.length; i++) if (world.largeBirds[i]!.alive) n++;
+  if (world.fortress.alive) n++;
   return n;
 }
 
@@ -183,6 +192,13 @@ function spawnStage(world: World): void {
     world.largeBirdSpeed = def.largeBirdSpeed;
     world.enemyFireTimer = ENEMY_FIRE_INTERVAL;
     spawnEggs(world, def.hatchTimeMin, def.hatchTimeMax);
+  } else {
+    world.birdDiveSpeed = def.diveSpeed;
+    world.birdDiveInterval = def.diveInterval;
+    world.birdMaxDivers = def.maxDivers;
+    world.diveTimer = DIVE_FIRST_DELAY * 2;
+    world.enemyFireTimer = DIVE_FIRST_DELAY * 2;
+    spawnFortress(world);
   }
 }
 
@@ -192,11 +208,22 @@ function nextStage(world: World): void {
   if (world.stage >= STAGES_PER_CYCLE) {
     world.stage = 0;
     world.cycle++;
-  } else if (world.stage >= IMPLEMENTED_STAGES) {
-    // The later stages are not made yet: go back to stage 1 in the same cycle.
-    world.stage = 0;
   }
   enterStageIntro(world);
+}
+
+/**
+ * The fortress came down to the ship height: the player loses a life, and
+ * the fortress moves back up. The shield does not stop the fortress.
+ */
+function fortressReachedShip(world: World): void {
+  const player = world.player;
+  if (!player.alive || world.state !== GameState.Playing) return;
+  player.alive = false;
+  world.lives--;
+  clearBullets(world.enemyBullets);
+  world.events.emit(EventType.PlayerHit, player.x, player.y);
+  setState(world, GameState.PlayerDeath);
 }
 
 function stepPlayer(world: World, actions: Actions): void {
@@ -209,6 +236,7 @@ function stepPlayer(world: World, actions: Actions): void {
 /** Enemies move in all states in which they are visible. They attack only during Playing. */
 function stepEnemies(world: World, attack: boolean): void {
   moveEnemyBullets(world);
+  if (updateFortress(world, attack)) fortressReachedShip(world);
   updateFormation(world);
   updateEggs(world);
   updateLargeBirds(world);
@@ -243,6 +271,7 @@ export function stepWorld(world: World, actions: Actions): void {
       stepPlayer(world, actions);
       stepEnemies(world, true);
       collidePlayerBullets(world);
+      collideFortress(world);
       collidePlayer(world);
       // A hit in this step has priority: the stage clear comes after the ship appears again.
       if (world.state === GameState.Playing && countEnemies(world) === 0) {
@@ -256,6 +285,7 @@ export function stepWorld(world: World, actions: Actions): void {
       world.player.prevX = world.player.x;
       stepEnemies(world, false);
       collidePlayerBullets(world);
+      collideFortress(world);
       if (world.stateTime >= PLAYER_DEATH_TIME) {
         if (world.lives > 0) {
           resetPlayer(world.player, RESPAWN_INVULNERABLE);

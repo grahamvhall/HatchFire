@@ -23,6 +23,12 @@ export const enum EventType {
   WingHit,
   /** value: points */
   LargeBirdKilled,
+  /** A hull cell or a band cell is destroyed. value: points */
+  FortressCellDestroyed,
+  /** The pilot is hit. value: bonus points */
+  FortressDestroyed,
+  /** The fortress came down to the ship height. */
+  FortressReached,
   ShieldOn,
   ShieldOff,
   /** An enemy bullet is destroyed by the shield. */

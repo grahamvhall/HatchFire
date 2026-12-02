@@ -44,4 +44,5 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 - M2 Stage 1: complete.
 - M3 Shield and stage 2: complete.
 - M4 Stages 3 and 4: complete.
-- Next: M5 Stage 5.
+- M5 Stage 5: complete.
+- Next: M6 Touch and mobile shell.
