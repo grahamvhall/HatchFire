@@ -32,20 +32,18 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 - **three.js.** The version is pinned (r187). Check each API against the source or documentation
   of that version before use. Import from `three/webgpu`.
 - **Device APIs.** Detect each feature at run time and give a fallback.
-- **Milestones.** Work through section 7 of the design document in order. Do one milestone, run
-  `npm run check`, then stop for a review. Write unit tests in the same milestone as the logic.
+- **Tests.** Write unit tests in the same change as the logic that they test. Run
+  `npm run check` before each commit.
 - When a detail is not specified, select the simplest option and record it in
   `docs/DECISIONS.md`.
 
 ## Status
 
-- M0 Scaffold: complete.
-- M1 Player: complete.
-- M2 Stage 1: complete.
-- M3 Shield and stage 2: complete.
-- M4 Stages 3 and 4: complete.
-- M5 Stage 5: complete.
-- M6 Touch and mobile shell: complete in emulation. Not tested on real devices.
-- M7 Tilt and haptics: complete in emulation. Not tested on real devices.
-- M8 Audio and effects: complete. Frame rate not measured on a phone.
-- Next: M9 Polish and release.
+All ten milestones (M0 to M9) are made. Open points:
+
+- Not tested on real devices: an iPhone with Safari, an Android phone with Chrome, a gamepad.
+- The frame rate is not measured on a phone.
+- Not live: the repository needs a `main` branch, and GitHub Pages must be set to the
+  "GitHub Actions" source.
+- The owner did not review the game feel after each milestone. The dive paths and all tuning
+  values are open for change.

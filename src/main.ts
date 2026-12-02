@@ -20,6 +20,7 @@ import { loadSettings, saveSettings } from './settings';
 import { EventType } from './sim/events';
 import { GameState } from './sim/stateMachine';
 import { createWorld, quitToTitle, startGame, stepWorld } from './sim/world';
+import { DebugOverlay } from './view/debug';
 import { Starfield } from './view/effects/starfield';
 import { GameView } from './view/gameView';
 import { Hud } from './view/hud';
@@ -141,6 +142,12 @@ async function start(): Promise<void> {
   );
   input.touch.bindShieldButton(hud.shieldButton);
 
+  // Debug overlay: key F3, or a four-finger tap. Its menu can start any stage.
+  const debug = new DebugOverlay(stage, (stageIndex, cycle) => {
+    setPaused(false);
+    startGame(world, stageIndex, cycle);
+  });
+
   // Pause when the page is hidden. The player starts the game again.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -177,7 +184,8 @@ async function start(): Promise<void> {
   const frame = (now: number): void => {
     requestAnimationFrame(frame);
     // Clamp the frame time so that a paused tab does not cause a jump.
-    const dt = Math.min((now - last) / 1000, MAX_FRAME_TIME);
+    const realDt = (now - last) / 1000;
+    const dt = Math.min(realDt, MAX_FRAME_TIME);
     last = now;
     if (document.hidden) return;
 
@@ -261,6 +269,7 @@ async function start(): Promise<void> {
     // Draw with interpolation between the last two simulation states.
     gameView.draw(world, accumulator / SIM_STEP, paused ? 0 : dt);
     hud.update(world);
+    debug.update(realDt, world, view, tilt);
     view.render(paused ? 0 : dt);
   };
   requestAnimationFrame(frame);

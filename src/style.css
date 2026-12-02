@@ -437,6 +437,44 @@ html.touch .hint-touch {
   }
 }
 
+/* Debug overlay (F3 or a four-finger tap) */
+.debug {
+  position: absolute;
+  top: 18cqw;
+  left: 2cqw;
+  right: 2cqw;
+  z-index: 5;
+  padding: 2cqw;
+  font-size: max(10px, 2.4cqw);
+  color: #b8ffcf;
+  background: rgb(0 0 0 / 70%);
+  pointer-events: none;
+}
+
+.debug pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+
+.debug-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1cqw;
+  margin-top: 1.5cqw;
+  pointer-events: auto;
+}
+
+.debug-menu button {
+  font: inherit;
+  min-height: 32px;
+  padding: 0 2cqw;
+  color: #b8ffcf;
+  background: rgb(184 255 207 / 12%);
+  border: 1px solid #5a8f6c;
+  cursor: pointer;
+}
+
 #fatal {
   position: absolute;
   inset: 0;

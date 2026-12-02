@@ -336,3 +336,33 @@ changes from it. Newest entries are at the bottom.
 80. **Performance is not measured on a phone.** The test machine has no GPU, so the frame rate
     target could not be checked. The scene has approximately 25 draw calls with all entity types,
     and the bloom adds its blur passes.
+
+## M9 Polish and release
+
+81. **Debug overlay.** F3 or a four-finger tap shows the frame time, the renderer backend, the
+    quality level, the game state, the entity counts and the tilt values. Its menu starts stage
+    1 to 5 of cycle 1 or cycle 2. It is in the production build too, because the device tests
+    need it.
+
+82. **Deployment.** `.github/workflows/deploy.yml` runs lint, the format check, the tests and the
+    build on each push to `main` and each pull request, and publishes a push to `main` to GitHub
+    Pages. The build uses relative paths, so it runs from a project path such as
+    `/HatchFire/`. The host selection in the design document is open: this workflow is for
+    GitHub Pages, and the same `dist` folder works on Cloudflare Pages.
+
+83. **The site is not live yet.** The repository has no `main` branch and GitHub Pages is not on.
+    The owner must merge the work to `main` and set the Pages source to "GitHub Actions".
+
+84. **Installable.** Lighthouse removed its installable audit in version 12. In place of it,
+    Chromium's own check (`Page.getInstallabilityErrors`) was run on the production build, and it
+    gave no errors. Offline reload was tested with the service worker.
+
+85. **Tuning pass.** A test bot (not in the repository) played all five stages. It cleared each
+    stage type and got to cycle 2 or 3 in the good runs, so all stages can be won and the cycle
+    values scale. No tuning values were changed: the values in section 6 of the design document
+    are in use. One point for a playtest: the bot destroyed the fortress in approximately 15 s,
+    so the pilot bonus is almost always near its maximum. A slower band, a higher start bonus
+    range or a thicker hull are possible changes.
+
+86. **First load size.** The JavaScript is 245 kB with gzip compression. The target is less than
+    400 kB.
