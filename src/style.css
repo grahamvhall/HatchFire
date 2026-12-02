@@ -249,6 +249,127 @@ body {
   outline-offset: 1cqw;
 }
 
+.screen-dim {
+  background: rgb(1 1 3 / 72%);
+}
+
+.heading-cool {
+  color: var(--ship);
+  text-shadow: 0 0 4cqw rgb(95 208 255 / 55%);
+}
+
+.button-quiet {
+  color: var(--text);
+  background: transparent;
+  border: 0.5cqw solid var(--dim);
+  box-shadow: none;
+}
+
+.button-quiet:hover {
+  background: rgb(95 208 255 / 12%);
+}
+
+/* The two hints: keys on a desktop, touch on a phone. */
+.hint-touch,
+html.touch .hint-keys {
+  display: none;
+}
+
+html.touch .hint-touch {
+  display: block;
+}
+
+/* On-screen buttons for touch control */
+.touch-button {
+  position: absolute;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--ship);
+  background: rgb(95 208 255 / 10%);
+  border: 0.5cqw solid rgb(95 208 255 / 55%);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.touch-button:active {
+  background: rgb(95 208 255 / 30%);
+}
+
+.touch-pause {
+  top: max(3cqw, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12cqw;
+  min-width: 44px;
+  height: 12cqw;
+  min-height: 44px;
+  border-radius: 50%;
+  font-size: 4cqw;
+  letter-spacing: 0.1em;
+}
+
+.touch-shield {
+  /* Above the line of the ship, so that the button does not cover the ship. */
+  right: 3cqw;
+  bottom: calc(50% - 60cqw);
+  width: 18cqw;
+  height: 18cqw;
+  border-radius: 50%;
+  font-size: 2.6cqw;
+  text-indent: 0.15em;
+}
+
+.touch-shield[data-state='cooldown'] {
+  opacity: 0.35;
+}
+
+/* "Rotate your device": a phone in landscape */
+.rotate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: var(--bg);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+}
+
+.rotate-icon {
+  width: 3rem;
+  height: 5rem;
+  border: 0.25rem solid var(--ship);
+  border-radius: 0.6rem;
+  animation: rotate-hint 2.4s ease-in-out infinite;
+}
+
+@keyframes rotate-hint {
+  0%,
+  25% {
+    transform: rotate(90deg);
+  }
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
+  .rotate {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-icon {
+    animation: none;
+  }
+}
+
 #fatal {
   position: absolute;
   inset: 0;

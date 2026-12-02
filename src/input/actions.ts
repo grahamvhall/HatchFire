@@ -6,6 +6,7 @@
 import { createActions, type Actions } from '../sim/actions';
 import { GamepadInput } from './gamepad';
 import { KeyboardInput } from './keyboard';
+import { TouchInput } from './touch';
 
 export type { Actions };
 
@@ -14,12 +15,23 @@ interface InputDevice {
 }
 
 export class InputManager {
+  readonly touch: TouchInput;
   private readonly devices: InputDevice[];
   private readonly scratch = createActions();
   private readonly actions = createActions();
 
-  constructor(target: Window) {
-    this.devices = [new KeyboardInput(target), new GamepadInput()];
+  /**
+   * @param target receives the keyboard events
+   * @param surface the playfield element, for touch control
+   */
+  constructor(target: Window, surface: HTMLElement) {
+    this.touch = new TouchInput(surface);
+    this.devices = [new KeyboardInput(target), new GamepadInput(), this.touch];
+  }
+
+  /** Add a device (tilt control). */
+  add(device: InputDevice): void {
+    this.devices.push(device);
   }
 
   /** Read all devices. The result object is used again on each call. */

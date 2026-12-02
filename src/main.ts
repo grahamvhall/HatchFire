@@ -3,8 +3,14 @@
  */
 import { MAX_FRAME_TIME, SIM_STEP } from './config/tuning';
 import { InputManager } from './input/actions';
+import {
+  enterFullscreenPortrait,
+  isTouchDevice,
+  registerServiceWorker,
+  WakeLock,
+} from './input/device';
 import { GameState } from './sim/stateMachine';
-import { createWorld, startGame, stepWorld } from './sim/world';
+import { createWorld, quitToTitle, startGame, stepWorld } from './sim/world';
 import { Starfield } from './view/effects/starfield';
 import { GameView } from './view/gameView';
 import { Hud } from './view/hud';
@@ -36,6 +42,9 @@ async function start(): Promise<void> {
   const stage = document.getElementById('stage');
   if (!stage) throw new Error('Missing #stage element');
 
+  const touchDevice = isTouchDevice();
+  document.documentElement.classList.toggle('touch', touchDevice);
+
   const view = await createView(stage);
   const starfield = new Starfield(view.cameraDistance());
   view.scene.add(starfield.group);
@@ -44,29 +53,57 @@ async function start(): Promise<void> {
 
   const world = createWorld(Date.now() >>> 0, loadHighScore());
   const gameView = new GameView(view.scene);
-  const input = new InputManager(window);
+  const input = new InputManager(window, stage);
+  const wakeLock = new WakeLock();
 
-  // A press of Play or Play again is given to the simulation as one step of fire.
-  let playRequested = false;
-  const hud = new Hud(() => {
-    playRequested = true;
-  });
+  const inGame = (): boolean =>
+    world.state !== GameState.Title && world.state !== GameState.GameOver;
 
   let paused = false;
   let pauseHeld = false;
   const setPaused = (value: boolean): void => {
     // Pause can interrupt a game only. It has no effect on the title screen.
-    const canPause = world.state !== GameState.Title && world.state !== GameState.GameOver;
-    paused = value && canPause;
+    paused = value && inGame();
     hud.setPaused(paused);
+    if (paused) input.touch.reset();
   };
+
+  // A press of Play or Play again is given to the simulation as one step of fire.
+  let playRequested = false;
+  const hud = new Hud(
+    {
+      onPlay: () => {
+        playRequested = true;
+        if (touchDevice) void enterFullscreenPortrait();
+      },
+      onPause: () => setPaused(true),
+      onResume: () => setPaused(false),
+      onQuit: () => {
+        setPaused(false);
+        quitToTitle(world);
+      },
+    },
+    touchDevice,
+  );
+  input.touch.bindShieldButton(hud.shieldButton);
+
   // Pause when the page is hidden. The player starts the game again.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) setPaused(true);
+    else wakeLock.refresh();
+  });
+  // Pause when a phone is turned to landscape: the "Rotate your device" overlay is shown.
+  const landscape = matchMedia(
+    '(orientation: landscape) and (pointer: coarse) and (max-height: 540px)',
+  );
+  landscape.addEventListener('change', () => {
+    if (landscape.matches) setPaused(true);
   });
 
   if (import.meta.env.DEV) {
     (window as unknown as { hatchfire: unknown }).hatchfire = { world, startGame };
+  } else {
+    registerServiceWorker();
   }
 
   let last = performance.now();
@@ -109,6 +146,8 @@ async function start(): Promise<void> {
         saveHighScore(savedHighScore);
       }
     }
+    // The screen stays on during play.
+    wakeLock.set(inGame() && !paused);
 
     // Draw with interpolation between the last two simulation states.
     gameView.draw(world, accumulator / SIM_STEP, paused ? 0 : dt);

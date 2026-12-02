@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Hatchfire icon: the ship below a cracked egg. Original artwork, made by hand in SVG. -->
+  <rect width="512" height="512" fill="#03040a"/>
+  <g fill="#cfe6ff" opacity="0.7">
+    <rect x="92" y="96" width="8" height="8" transform="rotate(45 96 100)"/>
+    <rect x="404" y="150" width="10" height="10" transform="rotate(45 409 155)"/>
+    <rect x="120" y="330" width="7" height="7" transform="rotate(45 123 333)"/>
+    <rect x="388" y="372" width="8" height="8" transform="rotate(45 392 376)"/>
+  </g>
+  <ellipse cx="256" cy="176" rx="62" ry="82" fill="#ffe7a3"/>
+  <ellipse cx="256" cy="176" rx="62" ry="82" fill="#ff8a3c" opacity="0.35"/>
+  <polyline points="204,170 232,190 252,160 276,196 308,168" fill="none" stroke="#2a1206" stroke-width="10" stroke-linejoin="miter"/>
+  <polygon points="256,290 206,420 256,398 306,420" fill="#2c8fb8"/>
+  <polygon points="256,290 256,398 306,420" fill="#5fd0ff"/>
+  <polygon points="200,392 186,440 214,426" fill="#dff6ff"/>
+  <polygon points="312,392 326,440 298,426" fill="#dff6ff"/>
+  <rect x="240" y="404" width="32" height="14" fill="#ffb347"/>
+</svg>

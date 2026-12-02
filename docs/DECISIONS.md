@@ -229,3 +229,40 @@ changes from it. Newest entries are at the bottom.
 55. **Cycle.** After stage 5 the cycle number goes up and stage 1 starts. The HUD stage number
     continues (6, 7, ...). `startGame(world, stage, cycle)` can start at a later stage for tests
     and for the debug menu.
+
+## M6 Touch and mobile shell
+
+56. **Touch steering is a floating stick.** The point where the first finger goes down is the
+    centre. A drag of 11% of the playfield width gives `moveAxis` = 1. The centre follows a finger
+    that goes past this range. A drag is accepted on the full playfield, not only on the lower
+    half, so the finger does not need to cover the ship. A mouse drag has the same effect.
+
+57. **Touch fire and shield.** Fire is automatic while a finger is on the playfield. The shield
+    starts from the on-screen button or from a second finger. The button is above the line of the
+    ship on the right side.
+
+58. **Pause menu.** Pause shows a menu with Resume and Quit. Quit goes to the title screen. Pause
+    has no effect on the title and game over screens. A phone that turns to landscape pauses the
+    game.
+
+59. **Rotate overlay.** CSS shows it on a touch device in landscape with a height of 540 px or
+    less. Tablets and desktops show the playfield in the centre with a border on each side.
+
+60. **Full screen.** On a touch device, Play asks for full screen and then for a portrait
+    orientation lock. Safari on iPhone has no full-screen API for pages, so there the game stays
+    in the browser, or runs with no browser bars after "Add to Home Screen".
+
+61. **Service worker.** `public/sw.js` is plain JavaScript with no build step. The page is network
+    first. All other files are cache first, because the build gives them names with a content
+    hash. After registration, the page sends the worker the list of files that it loaded, so the
+    first visit is enough for offline play. Cache lookups ignore the `Vary` header. To force all
+    clients to a new cache, change the `CACHE` name in `sw.js`.
+
+62. **Icons.** `public/icon.svg` is original artwork written by hand. The PNG files in
+    `public/icons` were rendered from it once with a headless browser. They are committed, and
+    the build has no icon step.
+
+63. **Not tested on real devices.** Touch, the pause menu, the offline reload, the manifest and
+    the rotate overlay were tested in Chromium with phone emulation. An iPhone and an Android
+    phone were not available. Wake lock, full screen and "Add to Home Screen" need a test on real
+    devices.

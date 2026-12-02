@@ -8,6 +8,13 @@
     />
     <meta name="theme-color" content="#010103" />
     <meta name="description" content="Hatchfire - an arcade shooter for the browser." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hatchfire" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <title>Hatchfire</title>
   </head>
   <body>
@@ -34,7 +41,19 @@
       </div>
 
       <div id="banner" class="label" hidden></div>
-      <div id="paused" class="label" hidden>PAUSED</div>
+
+      <button
+        id="touch-pause"
+        class="touch-button touch-pause"
+        type="button"
+        aria-label="Pause"
+        hidden
+      >
+        <span aria-hidden="true">II</span>
+      </button>
+      <button id="touch-shield" class="touch-button touch-shield" type="button" hidden>
+        SHIELD
+      </button>
 
       <div id="screen-title" class="screen">
         <h1 class="wordmark">HATCH<span>FIRE</span></h1>
@@ -53,9 +72,19 @@
         <button id="button-again" class="button" type="button">PLAY AGAIN</button>
       </div>
 
+      <div id="screen-pause" class="screen screen-dim" hidden>
+        <h2 class="heading heading-cool">PAUSED</h2>
+        <button id="button-resume" class="button" type="button">RESUME</button>
+        <button id="button-quit" class="button button-quiet" type="button">QUIT</button>
+      </div>
+
       <div id="fatal" hidden>
         This browser cannot start the game. WebGL 2 or WebGPU is necessary.
       </div>
+    </div>
+    <div id="rotate" class="rotate">
+      <div class="rotate-icon" aria-hidden="true"></div>
+      <p>Rotate your device</p>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

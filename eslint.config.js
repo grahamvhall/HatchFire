@@ -41,5 +41,17 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // The service worker is plain JavaScript that runs in the worker scope.
+    files: ['public/sw.js'],
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        fetch: 'readonly',
+        Response: 'readonly',
+      },
+    },
+  },
   prettier,
 );

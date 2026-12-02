@@ -16,6 +16,15 @@ function formatScore(value: number): string {
   return value.toLocaleString('en-US');
 }
 
+export interface HudHandlers {
+  /** Play or Play again */
+  onPlay: () => void;
+  /** The on-screen pause button */
+  onPause: () => void;
+  onResume: () => void;
+  onQuit: () => void;
+}
+
 export class Hud {
   private readonly score = element('hud-score');
   private readonly high = element('hud-high');
@@ -31,7 +40,10 @@ export class Hud {
   private readonly overScore = element('over-score');
   private readonly overHigh = element('over-high');
   private readonly overNew = element('over-new');
-  private readonly paused = element('paused');
+  private readonly pauseMenu = element('screen-pause');
+  private readonly touchPause = element('touch-pause');
+  private readonly touchShield = element('touch-shield');
+  private readonly touchDevice: boolean;
 
   private lastScore = -1;
   private lastHigh = -1;
@@ -44,14 +56,23 @@ export class Hud {
   /** High score at the start of the game, to show "new high score" at the end. */
   private highAtStart = 0;
 
-  /** @param onPlay called when the player selects Play or Play again */
-  constructor(onPlay: () => void) {
-    element('button-play').addEventListener('click', onPlay);
-    element('button-again').addEventListener('click', onPlay);
+  constructor(handlers: HudHandlers, touchDevice: boolean) {
+    this.touchDevice = touchDevice;
+    element('button-play').addEventListener('click', handlers.onPlay);
+    element('button-again').addEventListener('click', handlers.onPlay);
+    element('button-resume').addEventListener('click', handlers.onResume);
+    element('button-quit').addEventListener('click', handlers.onQuit);
+    this.touchPause.addEventListener('click', handlers.onPause);
+  }
+
+  /** The on-screen shield button, for the touch input. */
+  get shieldButton(): HTMLElement {
+    return this.touchShield;
   }
 
   setPaused(paused: boolean): void {
-    this.paused.hidden = !paused;
+    this.pauseMenu.hidden = !paused;
+    if (paused) element('button-resume').focus();
   }
 
   update(world: World): void {
@@ -95,6 +116,7 @@ export class Hud {
       this.lastShieldState = shieldState;
       this.shield.dataset.state = shieldState;
       this.shield.setAttribute('aria-label', `Shield ${shieldState}`);
+      this.touchShield.dataset.state = shieldState;
     }
 
     let banner = '';
@@ -117,6 +139,10 @@ export class Hud {
       this.title.hidden = world.state !== GameState.Title;
       this.over.hidden = world.state !== GameState.GameOver;
       this.bar.hidden = world.state === GameState.Title;
+      // The touch buttons are shown during a game on a touch device.
+      const inGame = world.state !== GameState.Title && world.state !== GameState.GameOver;
+      this.touchPause.hidden = !(inGame && this.touchDevice);
+      this.touchShield.hidden = !(inGame && this.touchDevice);
       if (world.state === GameState.GameOver) {
         this.overScore.textContent = formatScore(world.score);
         this.overHigh.textContent = formatScore(world.highScore);

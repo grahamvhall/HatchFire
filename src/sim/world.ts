@@ -174,8 +174,17 @@ export function startGame(world: World, stage = 0, cycle = 0): void {
   world.stageNumber = world.cycle * STAGES_PER_CYCLE + world.stage + 1;
   clearBullets(world.playerBullets);
   resetPlayer(world.player, 0);
+  world.shieldHeld = true;
   world.events.emit(EventType.GameStarted);
   enterStageIntro(world);
+}
+
+/** Stop the game and go back to the title screen (Quit in the pause menu). */
+export function quitToTitle(world: World): void {
+  clearEnemies(world);
+  clearBullets(world.playerBullets);
+  world.player.alive = false;
+  setState(world, GameState.Title);
 }
 
 /** Put the enemies of the current stage on the playfield. */
