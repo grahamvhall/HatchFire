@@ -350,8 +350,9 @@ changes from it. Newest entries are at the bottom.
     `/HatchFire/`. The host selection in the design document is open: this workflow is for
     GitHub Pages, and the same `dist` folder works on Cloudflare Pages.
 
-83. **The site is not live yet.** The repository has no `main` branch and GitHub Pages is not on.
-    The owner must merge the work to `main` and set the Pages source to "GitHub Actions".
+83. **Release.** The `main` branch was made from the work branch after M9, and the owner set the
+    Pages source to "GitHub Actions". Each push to `main` publishes to
+    `https://grahamvhall.github.io/HatchFire/`.
 
 84. **Installable.** Lighthouse removed its installable audit in version 12. In place of it,
     Chromium's own check (`Page.getInstallabilityErrors`) was run on the production build, and it

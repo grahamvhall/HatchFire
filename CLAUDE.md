@@ -43,7 +43,7 @@ All ten milestones (M0 to M9) are made. Open points:
 
 - Not tested on real devices: an iPhone with Safari, an Android phone with Chrome, a gamepad.
 - The frame rate is not measured on a phone.
-- Not live: the repository needs a `main` branch, and GitHub Pages must be set to the
-  "GitHub Actions" source.
+- A push to `main` runs the checks and publishes to GitHub Pages
+  (`https://grahamvhall.github.io/HatchFire/`).
 - The owner did not review the game feel after each milestone. The dive paths and all tuning
   values are open for change.
