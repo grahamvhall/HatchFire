@@ -266,3 +266,45 @@ changes from it. Newest entries are at the bottom.
     the rotate overlay were tested in Chromium with phone emulation. An iPhone and an Android
     phone were not available. Wake lock, full screen and "Add to Home Screen" need a test on real
     devices.
+
+## M7 Tilt and haptics
+
+64. **Tilt and touch together.** Touch control is always on. Tilt adds to it when the player
+    selects Tilt, the sensor is permitted, and the sensor gives data. So a device with no sensor,
+    or a refused permission, uses touch with no error and no other fallback code.
+
+65. **Permission flow.** A press of TILT on the title screen asks for the sensor permission in
+    the same click. If the player refuses, the selection goes back to TOUCH and a short note is
+    shown. iOS asks again on each visit, so when Tilt is saved from an earlier visit, the title
+    screen shows the "Enable tilt control" button. The code calls
+    `DeviceOrientationEvent.requestPermission` wherever that function is present, not only on
+    iOS. The Chromium build used for the tests has the function too.
+
+66. **Calibration.** The neutral roll angle is recorded at the first sensor sample, at each stage
+    start, and from "Recalibrate tilt" in the pause menu.
+
+67. **Tilt fire.** With tilt control, fire is automatic during a game. It is off on the title and
+    game over screens, so that the game does not start without a press.
+
+68. **Tilt sensitivity** is 0.5 to 2.0 in steps of 0.1. At 1.0, `TILT_FULL_ANGLE` gives full
+    speed.
+
+69. **Tilt parallax.** The offset is full (`TILT_PARALLAX_MAX`) at 30 degrees from neutral. The
+    camera moves by 75% of the offset (0.3 units, 1.7% of the playfield width), and the starfield
+    layers move by more, the near layers most.
+
+70. **Haptics.** Short pulse: shield on, large bird kill, fortress cell. Long pulse: player
+    death, fortress at the ship height. Fortress destroyed: three long pulses. The "Haptics"
+    button in the pause menu is shown only where `navigator.vibrate` is present.
+
+71. **Shake gesture for the shield: not made.** It is optional and off by default in the design
+    document, and it is an open decision there.
+
+72. **Settings** (control, tilt sensitivity, haptics, sound) are one JSON object in
+    `localStorage` under `hatchfire.settings`. Values that are not correct are replaced with the
+    defaults.
+
+73. **Not tested on real devices.** The tilt mathematics have unit tests. The tilt path was
+    tested in Chromium with synthetic `deviceorientation` events and a permission stub, and the
+    refused-permission path with the real API. iOS Safari and Android Chrome on real phones were
+    not available.

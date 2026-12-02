@@ -46,4 +46,5 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 - M4 Stages 3 and 4: complete.
 - M5 Stage 5: complete.
 - M6 Touch and mobile shell: complete in emulation. Not tested on real devices.
-- Next: M7 Tilt and haptics.
+- M7 Tilt and haptics: complete in emulation. Not tested on real devices.
+- Next: M8 Audio and effects.

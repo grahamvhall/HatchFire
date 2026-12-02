@@ -173,7 +173,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5cqw;
+  gap: 4cqw;
   padding: 8cqw;
   text-align: center;
 }
@@ -267,6 +267,73 @@ body {
 
 .button-quiet:hover {
   background: rgb(95 208 255 / 12%);
+}
+
+.button-small {
+  font-size: 3.2cqw;
+  min-width: 46cqw;
+  padding: 2.4cqw 4cqw;
+}
+
+.button[aria-pressed='false'] {
+  color: var(--dim);
+}
+
+/* Settings on the title screen and in the pause menu */
+.options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqw;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqw;
+}
+
+.option-label {
+  font-size: 2.8cqw;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+}
+
+.segmented {
+  display: flex;
+  border: 0.5cqw solid var(--dim);
+  border-radius: 1.2cqw;
+  overflow: hidden;
+}
+
+.segmented button {
+  font: inherit;
+  font-size: 3.2cqw;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  min-width: 23cqw;
+  min-height: 44px;
+  color: var(--dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--ship);
+}
+
+.option input[type='range'] {
+  width: 46cqw;
+  min-height: 44px;
+  accent-color: var(--ship);
+  touch-action: pan-x;
+}
+
+.screen {
+  overflow-y: auto;
 }
 
 /* The two hints: keys on a desktop, touch on a phone. */

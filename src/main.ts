@@ -5,15 +5,24 @@ import { MAX_FRAME_TIME, SIM_STEP } from './config/tuning';
 import { InputManager } from './input/actions';
 import {
   enterFullscreenPortrait,
+  hapticsSupported,
   isTouchDevice,
   registerServiceWorker,
+  requestTiltPermission,
+  tiltNeedsPermission,
+  tiltSupported,
   WakeLock,
 } from './input/device';
+import { playHaptic } from './input/haptics';
+import { TiltInput } from './input/tilt';
+import { loadSettings, saveSettings } from './settings';
+import { EventType } from './sim/events';
 import { GameState } from './sim/stateMachine';
 import { createWorld, quitToTitle, startGame, stepWorld } from './sim/world';
 import { Starfield } from './view/effects/starfield';
 import { GameView } from './view/gameView';
 import { Hud } from './view/hud';
+import { Menus } from './view/menus';
 import { createPlayfieldFrame } from './view/playfieldFrame';
 import { createView } from './view/renderer';
 import './style.css';
@@ -55,6 +64,42 @@ async function start(): Promise<void> {
   const gameView = new GameView(view.scene);
   const input = new InputManager(window, stage);
   const wakeLock = new WakeLock();
+
+  // Settings and tilt control. Touch control always works, so a device with
+  // no sensor, or a refused permission, needs no other fallback.
+  const settings = loadSettings();
+  const tilt = new TiltInput();
+  input.add(tilt);
+  const applySettings = (): void => {
+    tilt.sensitivity = settings.tiltSensitivity;
+    if (settings.control !== 'tilt') tilt.enabled = false;
+  };
+  const menus = new Menus(
+    settings,
+    { touchDevice, tiltSupported: tiltSupported(), hapticsSupported: hapticsSupported() },
+    {
+      onChange: () => {
+        applySettings();
+        saveSettings(settings);
+      },
+      onEnableTilt: async () => {
+        const granted = await requestTiltPermission();
+        tilt.enabled = granted;
+        if (granted) tilt.start();
+        return granted;
+      },
+      onRecalibrate: () => tilt.calibrate(),
+    },
+  );
+  applySettings();
+  // Tilt was selected on an earlier visit. Where the browser needs no
+  // permission step, start the sensor now. On iOS the title screen shows
+  // the "Enable tilt control" button.
+  if (touchDevice && settings.control === 'tilt' && tiltSupported() && !tiltNeedsPermission()) {
+    tilt.enabled = true;
+    tilt.start();
+    menus.setTiltReady(true);
+  }
 
   const inGame = (): boolean =>
     world.state !== GameState.Title && world.state !== GameState.GameOver;
@@ -101,7 +146,7 @@ async function start(): Promise<void> {
   });
 
   if (import.meta.env.DEV) {
-    (window as unknown as { hatchfire: unknown }).hatchfire = { world, startGame };
+    (window as unknown as { hatchfire: unknown }).hatchfire = { world, startGame, tilt };
   } else {
     registerServiceWorker();
   }
@@ -117,6 +162,8 @@ async function start(): Promise<void> {
     last = now;
     if (document.hidden) return;
 
+    // With tilt control, fire is automatic during a game.
+    tilt.autoFire = inGame() && !paused;
     const actions = input.poll();
     if (actions.pause && !pauseHeld) setPaused(!paused);
     pauseHeld = actions.pause;
@@ -136,7 +183,11 @@ async function start(): Promise<void> {
 
       for (let i = 0; i < world.events.length; i++) {
         const event = world.events.at(i);
-        if (event) gameView.onEvent(event);
+        if (!event) continue;
+        gameView.onEvent(event);
+        if (settings.haptics) playHaptic(event);
+        // Record the neutral tilt angle when a stage starts.
+        if (event.type === EventType.StageIntro) tilt.calibrate();
       }
       world.events.clear();
       starfield.update(dt);
@@ -148,6 +199,10 @@ async function start(): Promise<void> {
     }
     // The screen stays on during play.
     wakeLock.set(inGame() && !paused);
+
+    // Tilt parallax: a view effect only.
+    view.setParallax(tilt.parallaxX(), tilt.parallaxY());
+    starfield.setParallax(tilt.parallaxX(), tilt.parallaxY());
 
     // Draw with interpolation between the last two simulation states.
     gameView.draw(world, accumulator / SIM_STEP, paused ? 0 : dt);

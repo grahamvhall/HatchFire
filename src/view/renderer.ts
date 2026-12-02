@@ -11,6 +11,8 @@ const CAMERA_TILT_DEG = 4;
 const CAMERA_FIT_MARGIN = 1.03;
 const MAX_PIXEL_RATIO = 2;
 const BACKGROUND_COLOR = 0x03040a;
+/** Part of the parallax offset that moves the camera. The rest moves the starfield. */
+const CAMERA_PARALLAX = 0.75;
 
 export interface View {
   readonly renderer: WebGPURenderer;
@@ -20,6 +22,8 @@ export interface View {
   readonly cameraDistance: () => number;
   /** 'webgpu' or 'webgl2', for the debug overlay. */
   readonly backendName: string;
+  /** Move the camera a small distance (tilt parallax). A view effect only. */
+  setParallax(x: number, y: number): void;
   render(): void;
 }
 
@@ -45,6 +49,9 @@ export async function createView(container: HTMLElement): Promise<View> {
   const scene = new Scene();
   const camera = new PerspectiveCamera(CAMERA_FOV_DEG, PLAYFIELD_W / PLAYFIELD_H, 1, 400);
   let distance = 0;
+  let baseY = 0;
+  let parallaxX = 0;
+  let parallaxY = 0;
 
   const resize = (): void => {
     const width = Math.max(1, container.clientWidth);
@@ -60,8 +67,12 @@ export async function createView(container: HTMLElement): Promise<View> {
     // Move the camera down a small distance to keep the playfield in the centre.
     const halfH = PLAYFIELD_H / 2;
     const centreY = -(halfH * halfH * Math.sin(tilt)) / distance;
-    camera.position.set(0, centreY - distance * Math.sin(tilt), distance * Math.cos(tilt));
+    baseY = centreY - distance * Math.sin(tilt);
+    camera.position.set(0, baseY, distance * Math.cos(tilt));
     camera.lookAt(0, centreY, 0);
+    // The parallax moves the camera but does not turn it.
+    camera.position.x = parallaxX;
+    camera.position.y = baseY + parallaxY;
     camera.updateProjectionMatrix();
   };
 
@@ -76,6 +87,12 @@ export async function createView(container: HTMLElement): Promise<View> {
     camera,
     cameraDistance: () => distance,
     backendName: isWebGPU ? 'webgpu' : 'webgl2',
+    setParallax: (x, y) => {
+      parallaxX = x * CAMERA_PARALLAX;
+      parallaxY = y * CAMERA_PARALLAX;
+      camera.position.x = parallaxX;
+      camera.position.y = baseY + parallaxY;
+    },
     render: () => renderer.render(scene, camera),
   };
 }

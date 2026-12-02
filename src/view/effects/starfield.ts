@@ -47,6 +47,8 @@ interface Layer {
   height: number;
   speed: number;
   offset: number;
+  /** Part of the tilt parallax that moves this layer. Near layers move more. */
+  parallax: number;
 }
 
 export class Starfield {
@@ -94,15 +96,31 @@ export class Starfield {
 
       mesh.position.z = def.z;
       this.group.add(mesh);
-      this.layers.push({ mesh, height, speed: def.speed, offset: 0 });
+      this.layers.push({
+        mesh,
+        height,
+        speed: def.speed,
+        offset: 0,
+        parallax: 0.5 + this.layers.length * 0.75,
+      });
     }
+  }
+
+  private parallaxX = 0;
+  private parallaxY = 0;
+
+  /** Move the layers a small distance with the device tilt. */
+  setParallax(x: number, y: number): void {
+    this.parallaxX = x;
+    this.parallaxY = y;
   }
 
   /** Scroll the layers. dt is in seconds. */
   update(dt: number): void {
     for (const layer of this.layers) {
       layer.offset = (layer.offset + layer.speed * dt) % layer.height;
-      layer.mesh.position.y = -layer.offset;
+      layer.mesh.position.y = -layer.offset - this.parallaxY * layer.parallax;
+      layer.mesh.position.x = -this.parallaxX * layer.parallax;
     }
   }
 }

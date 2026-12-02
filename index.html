@@ -61,6 +61,27 @@
         <p class="hint">
           Move: arrow keys or A / D<br />Fire: Space &nbsp; Shield: Shift &nbsp; Pause: P
         </p>
+        <div class="options">
+          <div id="option-control" class="option" hidden>
+            <span class="option-label">CONTROL</span>
+            <div class="segmented">
+              <button id="control-touch" type="button" aria-pressed="true">TOUCH</button>
+              <button id="control-tilt" type="button" aria-pressed="false">TILT</button>
+            </div>
+          </div>
+          <button
+            id="button-enable-tilt"
+            class="button button-quiet button-small"
+            type="button"
+            hidden
+          >
+            ENABLE TILT CONTROL
+          </button>
+          <p id="tilt-note" class="hint" role="status" hidden></p>
+          <button id="toggle-sound" class="button button-quiet button-small" type="button">
+            SOUND: ON
+          </button>
+        </div>
         <p class="hint">HIGH SCORE <span id="title-high">0</span></p>
       </div>
 
@@ -75,6 +96,24 @@
       <div id="screen-pause" class="screen screen-dim" hidden>
         <h2 class="heading heading-cool">PAUSED</h2>
         <button id="button-resume" class="button" type="button">RESUME</button>
+        <button
+          id="button-recalibrate"
+          class="button button-quiet button-small"
+          type="button"
+          hidden
+        >
+          RECALIBRATE TILT
+        </button>
+        <label id="option-sensitivity" class="option" hidden>
+          <span class="option-label">TILT SENSITIVITY</span>
+          <input id="tilt-sensitivity" type="range" step="0.1" />
+        </label>
+        <button id="pause-haptics" class="button button-quiet button-small" type="button" hidden>
+          HAPTICS: ON
+        </button>
+        <button id="pause-sound" class="button button-quiet button-small" type="button">
+          SOUND: ON
+        </button>
         <button id="button-quit" class="button button-quiet" type="button">QUIT</button>
       </div>
 

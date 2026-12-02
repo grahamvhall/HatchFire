@@ -98,3 +98,51 @@ export function registerServiceWorker(): void {
   if (document.readyState === 'complete') register();
   else window.addEventListener('load', register, { once: true });
 }
+
+type OrientationEventClass = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<'granted' | 'denied' | 'default'>;
+};
+
+/** True if the browser has the orientation sensor API. */
+export function tiltSupported(): boolean {
+  return typeof window !== 'undefined' && 'DeviceOrientationEvent' in window;
+}
+
+/** True on iOS Safari, where the sensor needs a permission from a user gesture. */
+export function tiltNeedsPermission(): boolean {
+  return (
+    tiltSupported() &&
+    typeof (DeviceOrientationEvent as OrientationEventClass).requestPermission === 'function'
+  );
+}
+
+/**
+ * Ask for the sensor permission. Call this from a user gesture. On browsers
+ * with no permission step (Android Chrome), the result is true. If the
+ * player refuses, the result is false and the game uses touch control.
+ */
+export async function requestTiltPermission(): Promise<boolean> {
+  if (!tiltSupported()) return false;
+  const request = (DeviceOrientationEvent as OrientationEventClass).requestPermission;
+  if (typeof request !== 'function') return true;
+  try {
+    return (await request.call(DeviceOrientationEvent)) === 'granted';
+  } catch {
+    return false;
+  }
+}
+
+/** True if navigator.vibrate is available (Android Chrome; not Safari on iOS). */
+export function hapticsSupported(): boolean {
+  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+}
+
+/** A haptic pulse. It does nothing where the feature is not available. */
+export function vibrate(pattern: number | number[]): void {
+  if (!hapticsSupported()) return;
+  try {
+    navigator.vibrate(pattern);
+  } catch {
+    // Some browsers refuse a call that does not come from a user gesture.
+  }
+}
