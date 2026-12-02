@@ -47,4 +47,5 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 - M5 Stage 5: complete.
 - M6 Touch and mobile shell: complete in emulation. Not tested on real devices.
 - M7 Tilt and haptics: complete in emulation. Not tested on real devices.
-- Next: M8 Audio and effects.
+- M8 Audio and effects: complete. Frame rate not measured on a phone.
+- Next: M9 Polish and release.

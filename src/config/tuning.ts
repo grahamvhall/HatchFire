@@ -7,6 +7,8 @@
 // Simulation clock
 export const SIM_STEP = 1 / 60;
 export const MAX_FRAME_TIME = 0.1;
+/** Short pause of the simulation when a large bird or the pilot dies. */
+export const HIT_STOP_TIME = 0.04;
 
 // Playfield
 export const PLAYFIELD_W = 18;

@@ -308,3 +308,31 @@ changes from it. Newest entries are at the bottom.
     tested in Chromium with synthetic `deviceorientation` events and a permission stub, and the
     refused-permission path with the real API. iOS Safari and Android Chrome on real phones were
     not available.
+
+## M8 Audio and effects
+
+74. **Audio.** `audio/synth.ts` makes each sound from oscillators and filtered noise with short
+    envelopes. Each simulation event type has a sound. The `AudioContext` is made on the first
+    press of a key or the screen. It is suspended while the game is paused or the page is hidden.
+
+75. **Music.** A loop of 16 steps with a bass line and a lead line, written for this game. It
+    plays during a game and not on the title and game over screens. The tempo is 104 beats/min
+    and goes up 8% for each completed cycle, to a maximum of 150%.
+
+76. **Bloom.** `RenderPipeline` with the `bloom` node from the three.js addons (strength 0.55,
+    radius 0.5, threshold 0.35) on the full image. `PostProcessing` is deprecated in r187.
+
+77. **Screen shake.** Player death 0.3 units for 0.5 s, large bird kill 0.14, fortress cell 0.06,
+    fortress at the ship height 0.3, fortress destroyed 0.36 for 1.6 s. The maximum is 2% of the
+    playfield width. The shake moves the camera and does not turn it.
+
+78. **Hit-stop.** The simulation waits `HIT_STOP_TIME` (40 ms) when a large bird or the pilot
+    dies. The view continues to draw.
+
+79. **Quality levels.** If the frame time is more than 20 ms for 2 s, the game goes down one
+    level: first bloom off and pixel ratio 1.5, then pixel ratio 1. It does not go back up. The
+    address parameter `?quality=fixed` stops this, for tests.
+
+80. **Performance is not measured on a phone.** The test machine has no GPU, so the frame rate
+    target could not be checked. The scene has approximately 25 draw calls with all entity types,
+    and the bloom adds its blur passes.
