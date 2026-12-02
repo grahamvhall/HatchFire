@@ -9,7 +9,7 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 - `npm run dev` - development server
 - `npm run build` - type check and production build to `dist/`
 - `npm run preview` - serve the production build
-- `npm test` - unit tests (Vitest, `tests/sim`)
+- `npm test` - unit tests (Vitest, `tests/sim` and `tests/input`)
 - `npm run lint` - ESLint
 - `npm run format` - Prettier (write); `npm run format:check` to check only
 - `npm run check` - lint, format check, tests and build. Run this before each commit.
@@ -40,4 +40,5 @@ in [docs/DESIGN.md](docs/DESIGN.md). Selections that the specification does not 
 ## Status
 
 - M0 Scaffold: complete.
-- Next: M1 Player.
+- M1 Player: complete.
+- Next: M2 Stage 1 (the first review of the game feel).

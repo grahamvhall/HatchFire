@@ -50,3 +50,37 @@ changes from it. Newest entries are at the bottom.
 11. **The design document keeps the name of the reference game.** `docs/DESIGN.md` is a copy of
     the design document, and its originality rule names the game that must not be copied. That
     word is in no other file.
+
+## M1 Player
+
+12. **The `Actions` type is in `src/sim/actions.ts`.** The design document puts the actions in
+    `src/input/actions.ts`, but the simulation reads the type and must not import from `input`.
+    The type is in `sim`. `src/input/actions.ts` combines the devices into one `Actions` object.
+
+13. **Fire interval.** Fire is automatic while the control is held, and a shot needs a free bullet
+    in the pool of `PLAYER_MAX_BULLETS`. A new constant `PLAYER_FIRE_INTERVAL` (0.12 s) is the
+    shortest time between two shots, so that the two bullets do not leave as one pair.
+
+14. **Ship movement has no acceleration.** The speed is `moveAxis` multiplied by `PLAYER_SPEED`.
+    The movement limit is the playfield edge less `PLAYER_RADIUS`.
+
+15. **Events.** The simulation writes events to a queue of fixed size with event objects that are
+    made once. The game loop clears the queue after the steps of each frame. `PlayerFired` is the
+    only event in M1.
+
+16. **Step order.** One step moves the bullets, then moves the ship, then fires. A new bullet
+    starts at the ship position of the same step.
+
+17. **Pause in M1.** Esc, P or Start stops the simulation and shows a "PAUSED" label. The page
+    also pauses when it is hidden, and it stays paused until the player presses pause again. The
+    pause menu and the state machine come in M2 and M9.
+
+18. **Slow frames.** A frame longer than `MAX_FRAME_TIME` (100 ms) is clamped, so on a device
+    that cannot hold 10 frames/s the game runs slow and does not skip.
+
+19. **Lights.** The scene has one ambient light and one directional light. The models use
+    `MeshStandardNodeMaterial` with flat shading and an emissive colour. Bullets use a basic
+    material with no light.
+
+20. **Tests for input mathematics** are in `tests/input` (the gamepad dead zone in M1, and the
+    tilt functions in M7).

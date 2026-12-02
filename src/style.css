@@ -58,3 +58,20 @@ body {
 #fatal[hidden] {
   display: none;
 }
+
+.label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-shadow: 0 0 12px #3fb6ff;
+  pointer-events: none;
+}
+
+.label[hidden] {
+  display: none;
+}

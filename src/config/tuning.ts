@@ -18,6 +18,12 @@ export const PLAYER_SPEED = 11;
 export const PLAYER_RADIUS = 0.55;
 export const PLAYER_BULLET_SPEED = 30;
 export const PLAYER_MAX_BULLETS = 2;
+/** Shortest time between two shots while fire is held. */
+export const PLAYER_FIRE_INTERVAL = 0.12;
+/** Distance from the ship centre to the point where a bullet starts. */
+export const PLAYER_BULLET_SPAWN_OFFSET = 0.9;
+export const PLAYER_BULLET_HALF_W = 0.08;
+export const PLAYER_BULLET_HALF_H = 0.35;
 export const START_LIVES = 3;
 export const EXTRA_LIFE_FIRST = 5000;
 export const EXTRA_LIFE_EVERY = 25000;
