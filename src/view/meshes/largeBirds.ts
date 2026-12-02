@@ -25,16 +25,23 @@ import type { LargeBird } from '../../sim/entities/largeBird';
 
 const BODY_COLOR = 0x8a5cff;
 const BODY_EMISSIVE = 0x4a22c4;
-const WING_COLOR = 0xc9b3ff;
-const WING_EMISSIVE = 0x6f47e0;
+const WING_COLOR = 0xa78cf0;
+const WING_EMISSIVE = 0x5231c0;
 
 const WING_SPAN = LARGE_BIRD_WING_OFFSET_X + LARGE_BIRD_WING_HALF_W;
 const HINGE_X = 0.3;
-const FLAP_ANGLE = 0.5;
+const FLAP_ANGLE = 0.7;
 const FLAP_RATE = 5;
 /** Size of a wing just after it is shot off. */
 const WING_STUB_SCALE = 0.12;
 const BANK_ANGLE = 0.35;
+/** Roll about the body into the direction of movement. */
+// Small, so that the two wings always show: a hidden wing would look like a wing that was shot off.
+const ROLL_ANGLE = 0.16;
+/** The nose tips toward the camera in a swoop and away from it in a climb. */
+const PITCH_PER_SPEED = 0.07;
+const MAX_PITCH = 0.4;
+const BASE_PITCH = 0.25;
 
 /** A swept wing. side is -1 for the left wing and +1 for the right wing. */
 function createWingGeometry(side: number): BufferGeometry {
@@ -92,7 +99,7 @@ export class LargeBirdMeshes {
 
   constructor(poolSize: number) {
     const bodyGeometry = new OctahedronGeometry(0.6);
-    bodyGeometry.scale(0.75, 1.25, 0.7);
+    bodyGeometry.scale(0.75, 1.25, 0.9);
     const bodyMaterial = new MeshStandardNodeMaterial({
       color: BODY_COLOR,
       emissive: BODY_EMISSIVE,
@@ -139,7 +146,11 @@ export class LargeBirdMeshes {
         0,
       );
       // The body leans into its direction of movement.
-      this.rotation.setFromEuler(this.euler.set(0, 0, -bird.dir * BANK_ANGLE * 0.5));
+      const pitch =
+        BASE_PITCH + Math.max(-MAX_PITCH, Math.min(MAX_PITCH, -bird.vy * PITCH_PER_SPEED));
+      this.rotation.setFromEuler(
+        this.euler.set(pitch, bird.dir * ROLL_ANGLE, -bird.dir * BANK_ANGLE * 0.5, 'ZYX'),
+      );
       this.body.compose(this.position, this.rotation, this.scale);
       this.bodies.setMatrixAt(i, this.body);
 

@@ -6,6 +6,7 @@
  */
 import {
   BoxGeometry,
+  CylinderGeometry,
   Group,
   IcosahedronGeometry,
   InstancedMesh,
@@ -41,6 +42,14 @@ const PILOT_COLOR = 0xfff3b0;
 const BAND_DEPTH = 0.3;
 const CELL_GAP = 0.06;
 const PILOT_PULSE_RATE = 6;
+/** The hull is a curved wall: its sides are this distance behind its centre. */
+const HULL_CURVE_DEPTH = 1.3;
+/** Each lower row of the hull is this distance behind the row above it. */
+const HULL_ROW_STEP = 0.14;
+/** The fortress turns slowly from side to side, and leans toward the camera. */
+const WOBBLE_ANGLE = 0.09;
+const WOBBLE_RATE = 0.6;
+const LEAN_ANGLE = 0.16;
 
 const ZERO_SCALE = new Matrix4().makeScale(0, 0, 0);
 
@@ -54,7 +63,7 @@ export class FortressMesh {
 
   constructor() {
     this.hull = new InstancedMesh(
-      new BoxGeometry(FORTRESS_CELL_W - CELL_GAP, FORTRESS_CELL_H - CELL_GAP, 0.5),
+      new BoxGeometry(FORTRESS_CELL_W - CELL_GAP, FORTRESS_CELL_H - CELL_GAP, 0.7),
       new MeshStandardNodeMaterial({
         color: HULL_COLOR,
         emissive: HULL_EMISSIVE,
@@ -92,6 +101,25 @@ export class FortressMesh {
     );
     roof.position.set(0, FORTRESS_ROOF_OFFSET_Y - 0.1, -0.9);
 
+    // The core: a dark drum inside the band. A gap in the band shows it.
+    const coreGeometry = new CylinderGeometry(
+      FORTRESS_BAND_RADIUS * 0.94,
+      FORTRESS_BAND_RADIUS * 0.94,
+      0.8,
+      20,
+    );
+    coreGeometry.scale(1, 1, BAND_DEPTH);
+    const core = new Mesh(
+      coreGeometry,
+      new MeshStandardNodeMaterial({
+        color: 0x0a1c26,
+        emissive: 0x03090d,
+        roughness: 0.8,
+        flatShading: true,
+      }),
+    );
+    this.group.add(core);
+
     this.pilot = new Mesh(
       new IcosahedronGeometry(FORTRESS_PILOT_RADIUS, 0),
       new MeshBasicNodeMaterial({ color: PILOT_COLOR }),
@@ -109,6 +137,7 @@ export class FortressMesh {
     this.time += dt;
     const y = fortress.prevY + (fortress.y - fortress.prevY) * alpha;
     this.group.position.set(fortress.x, y, 0);
+    this.group.rotation.set(LEAN_ANGLE, Math.sin(this.time * WOBBLE_RATE) * WOBBLE_ANGLE, 0);
 
     // Hull cells, in the local space of the group.
     for (let row = 0; row < FORTRESS_HULL_ROWS; row++) {
@@ -118,11 +147,15 @@ export class FortressMesh {
           this.hull.setMatrixAt(index, ZERO_SCALE);
           continue;
         }
-        this.matrix.makeTranslation(
-          hullCellX(fortress, col) - fortress.x,
-          hullCellY(fortress, row) - fortress.y,
-          0,
-        );
+        // The cells follow a curve in depth and turn to face out from it.
+        const side = (col + 0.5) / FORTRESS_HULL_COLS - 0.5;
+        this.matrix
+          .makeRotationY(side * 0.9)
+          .setPosition(
+            hullCellX(fortress, col) - fortress.x,
+            hullCellY(fortress, row) - fortress.y,
+            -HULL_CURVE_DEPTH * 4 * side * side - row * HULL_ROW_STEP,
+          );
         this.hull.setMatrixAt(index, this.matrix);
       }
     }

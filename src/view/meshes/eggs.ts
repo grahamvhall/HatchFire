@@ -20,13 +20,17 @@ import {
 import { EGG_CRACK_TIME, EGG_RADIUS } from '../../config/tuning';
 import { EggState, type Egg } from '../../sim/entities/egg';
 
-const EGG_COLOR = 0xffe7a3;
-const EGG_EMISSIVE = 0x8a6a1e;
+const EGG_COLOR = 0xd9bf80;
+const EGG_EMISSIVE = 0x4a380f;
 const EGG_HOT_COLOR = 0xff8a3c;
 const CRACK_COLOR = 0x2a1206;
 const ROCK_ANGLE = 0.22;
 const ROCK_RATE = 2.6;
 const SHAKE_RATE = 38;
+/** The shell turns about its long axis and nods toward the camera. */
+const SPIN_RATE = 0.9;
+const NOD_ANGLE = 0.4;
+const NOD_RATE = 1.3;
 
 /** A zigzag crack made of thin triangles, on the front of the egg. */
 function createCrackGeometry(): BufferGeometry {
@@ -109,7 +113,10 @@ export class EggMeshes {
         0,
       );
       const rock = Math.sin(this.time * ROCK_RATE + i * 2.1) * ROCK_ANGLE;
-      this.rotation.setFromEuler(this.euler.set(0, 0, rock));
+      // The crack keeps the rock only, so that it stays on the front of the egg.
+      const spin = this.time * SPIN_RATE + i * 1.9;
+      const nod = Math.sin(this.time * NOD_RATE + i * 1.1) * NOD_ANGLE;
+      this.rotation.setFromEuler(this.euler.set(nod, spin, rock, 'ZXY'));
       const swell = 1 + 0.12 * progress;
       this.matrix.compose(this.position, this.rotation, this.scale.set(swell, swell, swell));
       this.shells.setMatrixAt(i, this.matrix);
@@ -117,7 +124,8 @@ export class EggMeshes {
 
       if (cracking) {
         // The crack is in front of the shell and gets longer with time.
-        this.position.z = EGG_RADIUS * 0.95;
+        this.position.z = EGG_RADIUS * 1.05;
+        this.rotation.setFromEuler(this.euler.set(0, 0, rock, 'XYZ'));
         const length = 0.5 + 1.1 * progress;
         this.matrix.compose(this.position, this.rotation, this.scale.set(length, 1.4, 1));
         this.cracks.setMatrixAt(i, this.matrix);

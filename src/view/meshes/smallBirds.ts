@@ -16,7 +16,7 @@ import {
   Quaternion,
   Vector3,
 } from 'three/webgpu';
-import { BirdState, type SmallBird } from '../../sim/entities/smallBird';
+import { BirdState, DIVE_PATH_POINTS, type SmallBird } from '../../sim/entities/smallBird';
 
 const BODY_COLOR = 0xff3d8b;
 const BODY_EMISSIVE = 0xb81457;
@@ -31,13 +31,25 @@ const FLAP_RATE_DIVE = 18;
 const DIVE_TURN = 0.85;
 /** Rate at which the body turns to its target angle, for each second. */
 const TURN_RATE = 10;
+/** The nose is tipped toward the camera, so the top of the body shows. */
+const BODY_PITCH = 0.45;
+/** Roll of the body into a turn, for each unit of speed to the side. */
+const ROLL_PER_SPEED = 0.11;
+const MAX_ROLL = 1.1;
+/**
+ * A bird in a dive comes out of the playfield plane toward the camera in the
+ * middle of the dive. This is for appearance only: collisions use x and y.
+ */
+const DIVE_LIFT = 0.9;
+const HOVER_LIFT = 0.12;
 
 /** A flat triangle wing. side is -1 for the left wing and +1 for the right wing. */
 function createWingGeometry(side: number): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute(
     'position',
-    new Float32BufferAttribute([0, 0.3, 0, 0, -0.22, 0, side * 0.72, 0.12, 0], 3),
+    // The wing tip is swept back and a small distance below the root.
+    new Float32BufferAttribute([0, 0.3, 0, 0, -0.22, 0, side * 0.72, 0.12, -0.08], 3),
   );
   geometry.computeVertexNormals();
   return geometry;
@@ -52,6 +64,7 @@ export class SmallBirdMeshes {
   private readonly rightWings: InstancedMesh;
   /** Body angle of each bird, kept between frames for a smooth turn. */
   private readonly angles: Float32Array;
+  private readonly rolls: Float32Array;
   private time = 0;
 
   // Work objects, so that draw() does not allocate.
@@ -65,7 +78,7 @@ export class SmallBirdMeshes {
 
   constructor(poolSize: number) {
     const bodyGeometry = new OctahedronGeometry(0.3);
-    bodyGeometry.scale(0.75, 1.5, 0.75);
+    bodyGeometry.scale(0.75, 1.5, 0.95);
     const bodyMaterial = new MeshStandardNodeMaterial({
       color: BODY_COLOR,
       emissive: BODY_EMISSIVE,
@@ -84,6 +97,7 @@ export class SmallBirdMeshes {
     this.leftWings = new InstancedMesh(createWingGeometry(-1), wingMaterial, poolSize);
     this.rightWings = new InstancedMesh(createWingGeometry(1), wingMaterial, poolSize);
     this.angles = new Float32Array(poolSize);
+    this.rolls = new Float32Array(poolSize);
     for (const mesh of [this.bodies, this.leftWings, this.rightWings]) {
       mesh.frustumCulled = false;
       this.group.add(mesh);
@@ -101,6 +115,7 @@ export class SmallBirdMeshes {
       const bird = pool[i];
       if (!bird || !bird.alive) {
         this.angles[i] = 0;
+        this.rolls[i] = 0;
         this.bodies.setMatrixAt(i, ZERO_SCALE);
         this.leftWings.setMatrixAt(i, ZERO_SCALE);
         this.rightWings.setMatrixAt(i, ZERO_SCALE);
@@ -117,12 +132,23 @@ export class SmallBirdMeshes {
       angle += diff * Math.min(1, TURN_RATE * dt);
       this.angles[i] = angle;
 
+      // Roll into the turn. The roll and the lift are view effects only.
+      const targetRoll = diving
+        ? Math.max(-MAX_ROLL, Math.min(MAX_ROLL, bird.vx * ROLL_PER_SPEED))
+        : 0;
+      const roll = this.rolls[i]! + (targetRoll - this.rolls[i]!) * Math.min(1, TURN_RATE * dt);
+      this.rolls[i] = roll;
+      const lift = diving
+        ? DIVE_LIFT * Math.sin((Math.PI * bird.pathT) / (DIVE_PATH_POINTS - 1))
+        : HOVER_LIFT * Math.sin(this.time * 2.2 + i * 0.9);
+
       this.position.set(
         bird.prevX + (bird.x - bird.prevX) * alpha,
         bird.prevY + (bird.y - bird.prevY) * alpha,
-        0,
+        lift,
       );
-      this.rotation.setFromEuler(this.euler.set(0, 0, angle));
+      // Order ZYX: the heading first, then the roll about the body, then the pitch.
+      this.rotation.setFromEuler(this.euler.set(BODY_PITCH, roll, angle, 'ZYX'));
       this.body.compose(this.position, this.rotation, this.scale);
       this.bodies.setMatrixAt(i, this.body);
 
