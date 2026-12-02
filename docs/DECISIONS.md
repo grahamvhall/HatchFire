@@ -147,3 +147,20 @@ changes from it. Newest entries are at the bottom.
 35. **Replay test.** The input record is a list of actions that does not read the world. It
     moves the ship from side to side with fire held. The test compares the final score, stage,
     lives and state of three runs with the same seed.
+
+## M3 Shield and stage 2
+
+36. **Milestone reviews.** From M3 the owner asked for all remaining milestones in one pass, so
+    there was no stop for review after each milestone and the dive paths were not approved before
+    M4. The dive constants stay open for tuning.
+
+37. **Shield press.** The shield starts on a press, not while the control is held. A held control
+    does not start the shield again after the cooldown.
+
+38. **Shield kills give points.** An enemy that touches the shield is destroyed and gives its
+    normal points. An enemy bullet that touches the shield is destroyed.
+
+39. **Shield after a death.** When the ship appears again, the shield is ready (no cooldown).
+
+40. **Shield timers** run in all states in which the ship is in play (StageIntro, Playing and
+    StageClear).

@@ -16,6 +16,7 @@ import { EventType, type GameEvent } from '../sim/events';
 import { GameState } from '../sim/stateMachine';
 import type { World } from '../sim/world';
 import { Particles } from './effects/particles';
+import { ShieldMesh } from './effects/shield';
 import { BulletMeshes } from './meshes/bullets';
 import { createPlayerShip, type PlayerShipMesh } from './meshes/playerShip';
 import { SmallBirdMeshes } from './meshes/smallBirds';
@@ -32,6 +33,7 @@ const ENEMY_BULLET_COLOR = 0xff7a2e;
 const SMALL_BIRD_BURST_COLOR = 0xff6fa8;
 const PLAYER_BURST_COLOR = 0x8fe4ff;
 const PLAYER_BURST_COLOR_2 = 0xffffff;
+const SHIELD_BURST_COLOR = 0x7fe9ff;
 
 export class GameView {
   private readonly ship: PlayerShipMesh;
@@ -39,6 +41,7 @@ export class GameView {
   private readonly enemyBullets: BulletMeshes;
   private readonly smallBirds: SmallBirdMeshes;
   private readonly particles: Particles;
+  private readonly shield: ShieldMesh;
 
   constructor(scene: Scene) {
     scene.add(new AmbientLight(0x8fa8ff, 0.9));
@@ -70,6 +73,9 @@ export class GameView {
 
     this.particles = new Particles();
     scene.add(this.particles.mesh);
+
+    this.shield = new ShieldMesh();
+    scene.add(this.shield.mesh);
   }
 
   /** Start the effect for one simulation event. */
@@ -81,6 +87,9 @@ export class GameView {
       case EventType.PlayerHit:
         this.particles.burst(event.x, event.y, PLAYER_BURST_COLOR, 40, 11, 1.1);
         this.particles.burst(event.x, event.y, PLAYER_BURST_COLOR_2, 20, 6, 0.8);
+        break;
+      case EventType.ShieldBlock:
+        this.particles.burst(event.x, event.y, SHIELD_BURST_COLOR, 6, 5, 0.3);
         break;
       default:
         break;
@@ -108,5 +117,11 @@ export class GameView {
     this.enemyBullets.draw(world.enemyBullets, alpha);
     this.smallBirds.draw(world.birds, alpha, dt);
     this.particles.update(dt);
+    this.shield.draw(
+      this.ship.root.position.x,
+      player.y,
+      inGame && player.alive ? player.shieldTime : 0,
+      dt,
+    );
   }
 }

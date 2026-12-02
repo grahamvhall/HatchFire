@@ -13,6 +13,10 @@ export interface Player {
   fireCooldown: number;
   /** Time for which hits have no effect, after the ship appears again. */
   invulnerable: number;
+  /** Time for which the shield stays on. Zero when the shield is off. */
+  shieldTime: number;
+  /** Time until the shield is ready again. It starts when the shield goes off. */
+  shieldCooldown: number;
 }
 
 export function createPlayer(): Player {
@@ -26,6 +30,8 @@ export function createPlayer(): Player {
     alive: true,
     fireCooldown: 0,
     invulnerable: 0,
+    shieldTime: 0,
+    shieldCooldown: 0,
   };
 }
 
@@ -38,4 +44,6 @@ export function resetPlayer(player: Player, invulnerable: number): void {
   player.alive = true;
   player.fireCooldown = 0;
   player.invulnerable = invulnerable;
+  player.shieldTime = 0;
+  player.shieldCooldown = 0;
 }

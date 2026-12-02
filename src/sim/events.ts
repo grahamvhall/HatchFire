@@ -17,6 +17,10 @@ export const enum EventType {
   EnemyFired,
   DiveStarted,
   ExtraLife,
+  ShieldOn,
+  ShieldOff,
+  /** An enemy bullet is destroyed by the shield. */
+  ShieldBlock,
   GameOver,
 }
 

@@ -15,7 +15,8 @@ import type { World } from '../world';
 export function firePlayerBullets(world: World, actions: Actions): void {
   const player = world.player;
   if (player.fireCooldown > 0) player.fireCooldown -= SIM_STEP;
-  if (!actions.fire || !player.alive || player.fireCooldown > 0) return;
+  // While the shield is on, the ship cannot fire.
+  if (!actions.fire || !player.alive || player.fireCooldown > 0 || player.shieldTime > 0) return;
 
   const bullets = world.playerBullets;
   for (let i = 0; i < bullets.length; i++) {

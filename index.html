@@ -25,6 +25,10 @@
         </div>
         <div class="hud-row hud-bottom">
           <span id="hud-lives" class="hud-lives"></span>
+          <div id="hud-shield" class="hud-shield" role="img" aria-label="Shield ready">
+            <span class="hud-label">SHIELD</span>
+            <div class="shield-bar"><div id="hud-shield-fill" class="shield-fill"></div></div>
+          </div>
           <span id="hud-stage" class="hud-label"></span>
         </div>
       </div>
@@ -35,7 +39,9 @@
       <div id="screen-title" class="screen">
         <h1 class="wordmark">HATCH<span>FIRE</span></h1>
         <button id="button-play" class="button" type="button">PLAY</button>
-        <p class="hint">Move: arrow keys or A / D<br />Fire: Space &nbsp; Pause: P</p>
+        <p class="hint">
+          Move: arrow keys or A / D<br />Fire: Space &nbsp; Shield: Shift &nbsp; Pause: P
+        </p>
         <p class="hint">HIGH SCORE <span id="title-high">0</span></p>
       </div>
 

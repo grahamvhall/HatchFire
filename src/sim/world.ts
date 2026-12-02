@@ -31,6 +31,7 @@ import { Rng } from './rng';
 import { GameState } from './stateMachine';
 import { collidePlayer, collidePlayerBullets } from './systems/collision';
 import { scheduleDives } from './systems/dive';
+import { updateShield } from './systems/shield';
 import { fireEnemyBullets } from './systems/enemyFire';
 import { firePlayerBullets } from './systems/fire';
 import { spawnFormation, updateFormation } from './systems/formation';
@@ -49,6 +50,7 @@ export interface World {
   stateTime: number;
   /** True if fire was held in the last step, to find the press. */
   fireHeld: boolean;
+  shieldHeld: boolean;
 
   /** Index of the stage in the cycle (0 to 4). */
   stage: number;
@@ -88,6 +90,7 @@ export function createWorld(seed: number, highScore = 0): World {
     state: GameState.Title,
     stateTime: 0,
     fireHeld: false,
+    shieldHeld: false,
     stage: 0,
     cycle: 0,
     stageNumber: 1,
@@ -169,6 +172,7 @@ function nextStage(world: World): void {
 
 function stepPlayer(world: World, actions: Actions): void {
   movePlayerBullets(world);
+  updateShield(world, actions);
   movePlayer(world, actions);
   firePlayerBullets(world, actions);
 }
@@ -188,6 +192,8 @@ export function stepWorld(world: World, actions: Actions): void {
   const firePressed = actions.fire && !world.fireHeld;
   world.fireHeld = actions.fire;
   world.stateTime += SIM_STEP;
+  // In states with no ship in play, a held shield control is not a new press later.
+  if (!world.player.alive) world.shieldHeld = actions.shield;
 
   switch (world.state) {
     case GameState.Title:

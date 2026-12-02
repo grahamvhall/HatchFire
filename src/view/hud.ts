@@ -2,7 +2,7 @@
  * HUD and screens: plain HTML above the canvas.
  * It reads the world on each frame and changes the page only when a value changes.
  */
-import { STAGE_INTRO_TIME } from '../config/tuning';
+import { SHIELD_COOLDOWN, SHIELD_DURATION, STAGE_INTRO_TIME } from '../config/tuning';
 import { GameState } from '../sim/stateMachine';
 import type { World } from '../sim/world';
 
@@ -22,6 +22,8 @@ export class Hud {
   private readonly lives = element('hud-lives');
   private readonly stage = element('hud-stage');
   private readonly bar = element('hud');
+  private readonly shield = element('hud-shield');
+  private readonly shieldFill = element('hud-shield-fill');
   private readonly banner = element('banner');
   private readonly title = element('screen-title');
   private readonly titleHigh = element('title-high');
@@ -36,6 +38,8 @@ export class Hud {
   private lastLives = -1;
   private lastStage = -1;
   private lastBanner = '';
+  private lastShieldState = '';
+  private lastShieldPercent = -1;
   private lastScreen = -1;
   /** High score at the start of the game, to show "new high score" at the end. */
   private highAtStart = 0;
@@ -69,6 +73,28 @@ export class Hud {
     if (world.stageNumber !== this.lastStage) {
       this.lastStage = world.stageNumber;
       this.stage.textContent = `STAGE ${world.stageNumber}`;
+    }
+
+    // Shield state: ready, on (the bar goes down), or cooldown (the bar fills).
+    const player = world.player;
+    let shieldState = 'ready';
+    let fraction = 1;
+    if (player.shieldTime > 0) {
+      shieldState = 'on';
+      fraction = player.shieldTime / SHIELD_DURATION;
+    } else if (player.shieldCooldown > 0) {
+      shieldState = 'cooldown';
+      fraction = 1 - player.shieldCooldown / SHIELD_COOLDOWN;
+    }
+    const percent = Math.round(fraction * 100);
+    if (percent !== this.lastShieldPercent) {
+      this.lastShieldPercent = percent;
+      this.shieldFill.style.width = `${percent}%`;
+    }
+    if (shieldState !== this.lastShieldState) {
+      this.lastShieldState = shieldState;
+      this.shield.dataset.state = shieldState;
+      this.shield.setAttribute('aria-label', `Shield ${shieldState}`);
     }
 
     let banner = '';

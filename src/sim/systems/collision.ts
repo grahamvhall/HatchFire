@@ -1,3 +1,4 @@
+import { SHIELD_RADIUS } from '../../config/tuning';
 import { clearBullets } from '../entities/bullet';
 import { EventType } from '../events';
 import { GameState } from '../stateMachine';
@@ -69,10 +70,52 @@ function hitPlayer(world: World): void {
   setState(world, GameState.PlayerDeath);
 }
 
+/** While the shield is on, enemies and bullets that touch it are destroyed. */
+function collideShield(world: World): void {
+  const player = world.player;
+
+  const bullets = world.enemyBullets;
+  for (let i = 0; i < bullets.length; i++) {
+    const bullet = bullets[i]!;
+    if (!bullet.alive) continue;
+    if (
+      circleHitsRect(
+        player.x,
+        player.y,
+        SHIELD_RADIUS,
+        bullet.x,
+        bullet.y,
+        bullet.halfW,
+        bullet.halfH,
+      )
+    ) {
+      bullet.alive = false;
+      world.events.emit(EventType.ShieldBlock, bullet.x, bullet.y);
+    }
+  }
+
+  const birds = world.birds;
+  for (let i = 0; i < birds.length; i++) {
+    const bird = birds[i]!;
+    if (!bird.alive) continue;
+    if (circleHitsCircle(player.x, player.y, SHIELD_RADIUS, bird.x, bird.y, bird.radius)) {
+      const points = smallBirdScore(bird);
+      bird.alive = false;
+      world.events.emit(EventType.EnemyKilled, bird.x, bird.y, points);
+      addScore(world, points);
+    }
+  }
+}
+
 /** Enemy bullets and small birds against the ship. */
 export function collidePlayer(world: World): void {
   const player = world.player;
-  if (!player.alive || player.invulnerable > 0) return;
+  if (!player.alive) return;
+  if (player.shieldTime > 0) {
+    collideShield(world);
+    return;
+  }
+  if (player.invulnerable > 0) return;
 
   const bullets = world.enemyBullets;
   for (let i = 0; i < bullets.length; i++) {

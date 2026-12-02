@@ -12,7 +12,8 @@ export function movePlayer(world: World, actions: Actions): void {
   }
   if (player.invulnerable > 0) player.invulnerable -= SIM_STEP;
 
-  const axis = Math.max(-1, Math.min(1, actions.moveAxis));
+  // While the shield is on, the ship cannot move.
+  const axis = player.shieldTime > 0 ? 0 : Math.max(-1, Math.min(1, actions.moveAxis));
   const limit = PLAYFIELD_W / 2 - player.radius;
   const x = Math.max(-limit, Math.min(limit, player.x + axis * PLAYER_SPEED * SIM_STEP));
   player.vx = (x - player.x) / SIM_STEP;
